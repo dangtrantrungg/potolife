@@ -19,7 +19,9 @@ Dự án web thương mại điện tử cây cảnh **potolife** (tham khảo p
 - `src/stores/` — Pinia stores (`use*Store`)
 - `fonts/` — Bộ font local (`SVN-Ivy Mode` cho display/heading, `SVN-Sofia Pro` cho body/UI)
 - `docs/` — Tài liệu phân tích, spec, research, QA của dự án
-- `.agents/skills/` — Antigravity workspace skills đã tùy biến cho `potolife`
+- `specs/` — Thư mục spec theo từng feature do GitHub Spec Kit tạo khi chạy `/speckit-specify`
+- `.specify/` — Cấu hình, `memory/constitution.md`, templates và PowerShell scripts của Spec Kit
+- `.agents/skills/` — Antigravity workspace skills gồm bộ tùy biến cho `potolife` và các skill `speckit-*`
 
 ## 3. Quy chuẩn code & UI
 
@@ -42,3 +44,8 @@ Dự án web thương mại điện tử cây cảnh **potolife** (tham khảo p
   - `npm run build` (kiểm tra build production với Vite)
   - `npm run format` (format `src/` bằng Prettier khi cần)
 - **Git:** Nhánh chính của repository là `master`. Sử dụng `.agents/skills/git-conventions/SKILL.md` khi tạo nhánh hoặc viết commit message.
+
+## 5. Phối hợp hai bộ Skill (`potolife` + Spec Kit)
+
+- **Thay đổi nhanh / Brownfield / Tài liệu độc lập (`docs/`):** Dùng trực tiếp bộ skill của `potolife` (`clarify-requirements` → `doc-writing` / `poto-frontend` → `code-review` → `git-conventions`).
+- **Tính năng lớn theo pipeline SDD (`specs/`):** Dùng chuỗi Spec Kit (`/speckit-specify` → `/speckit-clarify` → `/speckit-plan` → `/speckit-tasks` → `/speckit-analyze` → `/speckit-implement`), tuân thủ `.specify/memory/constitution.md` (đồng bộ với `AGENTS.md`), sau đó hậu kiểm bằng `code-review` và `git-conventions`.
