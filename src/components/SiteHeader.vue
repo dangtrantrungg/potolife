@@ -1,0 +1,348 @@
+<script setup>
+import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { useRouter, RouterLink } from 'vue-router'
+import { storeToRefs } from 'pinia'
+import { useShopStore } from '@/stores/shop'
+import { announcements, navItems, megaMenuByTab } from '@/data/homeData'
+import { catalogProducts } from '@/data/catalogData'
+import { collectionRouteForLabel } from '@/utils/collectionRoute'
+import PlantArt from './PlantArt.vue'
+
+const router = useRouter()
+const shopStore = useShopStore()
+const { cartCount, searchQuery } = storeToRefs(shopStore)
+
+const activeAnnouncement = ref(0)
+const activeMegaTab = ref(null)
+const mobileMenuOpen = ref(false)
+const searchFocused = ref(false)
+const isScrolled = ref(false)
+
+let tickerTimer = null
+let closeMegaTimer = null
+
+function submitSearch() {
+  const q = searchQuery.value.trim()
+  searchFocused.value = false
+  mobileMenuOpen.value = false
+  router.push(q ? { path: '/collections/all-plants', query: { q } } : '/collections/all-plants')
+}
+
+const searchResults = computed(() => {
+  const q = searchQuery.value.trim().toLowerCase()
+  if (!q) return []
+  return catalogProducts.filter((p) => p.name.toLowerCase().includes(q)).slice(0, 5)
+})
+
+const currentMega = computed(() => (activeMegaTab.value ? megaMenuByTab[activeMegaTab.value] : null))
+
+function openMega(id) {
+  if (closeMegaTimer) clearTimeout(closeMegaTimer)
+  activeMegaTab.value = megaMenuByTab[id] ? id : null
+}
+
+function scheduleCloseMega() {
+  closeMegaTimer = setTimeout(() => {
+    activeMegaTab.value = null
+  }, 140)
+}
+
+function handleScroll() {
+  isScrolled.value = window.scrollY > 24
+}
+
+onMounted(() => {
+  tickerTimer = setInterval(() => {
+    activeAnnouncement.value = (activeAnnouncement.value + 1) % announcements.length
+  }, 4500)
+  window.addEventListener('scroll', handleScroll, { passive: true })
+})
+
+onUnmounted(() => {
+  if (tickerTimer) clearInterval(tickerTimer)
+  if (closeMegaTimer) clearTimeout(closeMegaTimer)
+  window.removeEventListener('scroll', handleScroll)
+})
+</script>
+
+<template>
+  <header class="sticky top-0 z-40 transition-shadow duration-300" :class="isScrolled ? 'shadow-md' : ''">
+    <!-- Announcement Bar -->
+    <div class="bg-forest text-cream h-11 px-4 flex items-center justify-center relative overflow-hidden">
+      <Transition
+        mode="out-in"
+        enter-active-class="transition duration-400 ease-out"
+        enter-from-class="opacity-0 translate-y-2"
+        enter-to-class="opacity-100 translate-y-0"
+        leave-active-class="transition duration-250 ease-in"
+        leave-from-class="opacity-100 translate-y-0"
+        leave-to-class="opacity-0 -translate-y-2"
+      >
+        <p :key="activeAnnouncement" class="text-xs sm:text-[13px] font-medium tracking-[0.06em] text-center">
+          {{ announcements[activeAnnouncement] }}
+        </p>
+      </Transition>
+    </div>
+
+    <!-- Main Header -->
+    <div class="bg-cream border-b border-border-warm relative" @mouseleave="scheduleCloseMega">
+      <div class="mx-auto max-w-[1360px] px-4 sm:px-8 lg:px-10">
+        <!-- Tier 1: Branding, Search, Account & Cart -->
+        <div class="h-[68px] flex items-center justify-between gap-4">
+          <!-- Mobile Menu Button -->
+          <button
+            type="button"
+            class="lg:hidden p-2 -ml-2 text-forest hover:opacity-70 transition-opacity"
+            aria-label="Open navigation menu"
+            @click="mobileMenuOpen = !mobileMenuOpen"
+          >
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+              <path v-if="!mobileMenuOpen" stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16" />
+              <path v-else stroke-linecap="round" d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+
+          <!-- Wordmark -->
+          <RouterLink
+            to="/"
+            class="font-display font-normal text-2xl sm:text-[28px] tracking-[0.18em] text-forest uppercase whitespace-nowrap hover:opacity-80 transition-opacity"
+          >
+            POTOLIFE
+          </RouterLink>
+
+          <!-- Pill Search Bar -->
+          <div class="hidden md:block flex-1 max-w-md mx-4 relative">
+            <form class="relative flex items-center" @submit.prevent="submitSearch">
+              <input
+                v-model="searchQuery"
+                type="search"
+                placeholder="Search plants, pots, gifts..."
+                aria-label="Search"
+                class="w-full h-10 rounded-full bg-search border border-border-warm pl-5 pr-11 text-sm text-forest placeholder:text-forest/50 focus:outline-none focus:border-forest/40 transition-colors"
+                @focus="searchFocused = true"
+                @blur="setTimeout(() => (searchFocused = false), 150)"
+              />
+              <button
+                type="submit"
+                aria-label="Submit search"
+                class="absolute right-3.5 text-forest/65 hover:text-forest cursor-pointer"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <circle cx="11" cy="11" r="7" />
+                  <path stroke-linecap="round" d="m20 20-3.5-3.5" />
+                </svg>
+              </button>
+            </form>
+
+            <!-- Live Search Results -->
+            <div
+              v-if="searchFocused && searchResults.length"
+              class="absolute left-0 right-0 top-12 rounded-2xl bg-cream border border-border-warm shadow-lg p-2 z-50"
+            >
+              <div
+                v-for="item in searchResults"
+                :key="item.id"
+                class="w-full flex items-center gap-3 p-2 rounded-xl hover:bg-sand transition-colors text-left"
+              >
+                <RouterLink
+                  :to="`/products/${item.slug}`"
+                  class="flex items-center gap-3 min-w-0 flex-1"
+                  @click="searchFocused = false"
+                >
+                  <div class="w-10 h-10 rounded-lg overflow-hidden shrink-0">
+                    <PlantArt :art="item.art" :alt="item.name" />
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <p class="text-sm font-medium text-forest truncate">{{ item.name }}</p>
+                    <p class="text-xs text-forest/70">from ${{ item.price }}</p>
+                  </div>
+                </RouterLink>
+                <button
+                  type="button"
+                  class="text-[11px] font-semibold text-terracotta-dark hover:text-forest px-2 cursor-pointer"
+                  @mousedown.prevent="shopStore.addToCart(item); shopStore.cartDrawerOpen = true"
+                >
+                  + Add
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Account & Cart -->
+          <div class="flex items-center gap-5 text-[11px] font-medium tracking-[0.14em] uppercase text-forest">
+            <a
+              href="#garden-club"
+              class="hidden sm:inline-flex items-center gap-1.5 hover:opacity-70 transition-opacity"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                <circle cx="12" cy="8" r="4" />
+                <path stroke-linecap="round" d="M4 20c1.8-4 14.2-4 16 0" />
+              </svg>
+              <span>Account</span>
+            </a>
+
+            <button
+              type="button"
+              class="inline-flex items-center gap-1.5 relative hover:opacity-70 transition-opacity cursor-pointer"
+              @click="shopStore.cartDrawerOpen = true"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                <path d="M6 8h12l1 12H5L6 8Z" />
+                <path stroke-linecap="round" d="M9 8V6a3 3 0 0 1 6 0v2" />
+              </svg>
+              <span class="hidden sm:inline">Cart</span>
+              <span
+                class="inline-flex items-center justify-center min-w-4 h-4 px-1 rounded-full text-[10px] font-semibold transition-transform duration-200"
+                :class="cartCount > 0 ? 'bg-berry text-cream scale-105' : 'bg-sand text-forest'"
+              >
+                {{ cartCount }}
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Tier 2: Primary Desktop Nav -->
+        <nav class="hidden lg:flex items-center justify-center gap-8 pb-3 pt-1" aria-label="Primary navigation">
+          <RouterLink
+            v-for="item in navItems"
+            :key="item.id"
+            :to="collectionRouteForLabel(item.label)"
+            class="text-[12px] font-medium tracking-[0.14em] uppercase pb-1.5 border-b-2 transition-colors duration-200 flex items-center gap-1"
+            :class="[
+              item.highlight ? 'text-berry-nav' : 'text-forest',
+              activeMegaTab === item.id ? 'border-forest' : 'border-transparent hover:border-forest/40',
+            ]"
+            @mouseenter="openMega(item.id)"
+            @focus="openMega(item.id)"
+            @click="activeMegaTab = null"
+          >
+            <span>{{ item.label }}</span>
+            <svg v-if="item.hasMenu" class="w-3 h-3 opacity-70" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6" />
+            </svg>
+          </RouterLink>
+        </nav>
+      </div>
+
+      <!-- Full-Width Animated Mega Menu -->
+      <Transition
+        enter-active-class="transition duration-200 ease-out"
+        enter-from-class="opacity-0 -translate-y-1.5"
+        enter-to-class="opacity-100 translate-y-0"
+        leave-active-class="transition duration-150 ease-in"
+        leave-from-class="opacity-100 translate-y-0"
+        leave-to-class="opacity-0 -translate-y-1.5"
+      >
+        <div
+          v-if="currentMega"
+          class="hidden lg:block absolute left-0 right-0 top-full bg-cream border-b border-border-warm shadow-lg z-50"
+          @mouseenter="openMega(activeMegaTab)"
+        >
+          <div class="mx-auto max-w-[1360px] px-10 py-8">
+            <div class="grid grid-cols-12 gap-8">
+              <!-- Left 3 Link Columns -->
+              <div class="col-span-7 grid grid-cols-3 gap-6">
+                <div v-for="col in currentMega.columns" :key="col.heading">
+                  <p class="text-[11px] font-semibold tracking-[0.14em] text-forest/60 uppercase mb-3">
+                    {{ col.heading }}
+                  </p>
+                  <ul class="space-y-2">
+                    <li v-for="link in col.links" :key="link">
+                      <RouterLink
+                        :to="collectionRouteForLabel(link)"
+                        class="text-sm text-forest hover:text-terracotta-dark transition-colors"
+                        @click="activeMegaTab = null"
+                      >
+                        {{ link }}
+                      </RouterLink>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+
+              <!-- Right 2x2 Visual Tiles -->
+              <div class="col-span-5 grid grid-cols-2 gap-4">
+                <RouterLink
+                  v-for="tile in currentMega.tiles"
+                  :key="tile.title"
+                  :to="collectionRouteForLabel(tile.title)"
+                  class="group relative rounded-xl overflow-hidden bg-sand aspect-[16/10] flex items-end p-3"
+                  @click="activeMegaTab = null"
+                >
+                  <div class="absolute inset-0 transition-transform duration-500 group-hover:scale-105">
+                    <PlantArt :art="tile.art" :alt="tile.title" />
+                  </div>
+                  <div class="absolute inset-0 bg-gradient-to-t from-forest/65 via-forest/15 to-transparent" />
+                  <span
+                    v-if="tile.badge"
+                    class="absolute top-2.5 left-2.5 rounded px-2 py-0.5 text-[10px] font-semibold bg-berry text-cream"
+                  >
+                    {{ tile.badge }}
+                  </span>
+                  <span class="relative text-xs font-semibold text-cream tracking-wide flex items-center gap-1">
+                    {{ tile.title }} <span class="transition-transform group-hover:translate-x-1">&rsaquo;</span>
+                  </span>
+                </RouterLink>
+              </div>
+            </div>
+
+            <!-- Mega Menu Bottom Bar -->
+            <div class="mt-6 pt-4 border-t border-border-warm flex items-center justify-between text-xs text-forest">
+              <div class="flex items-center gap-6 font-medium">
+                <RouterLink to="/collections/all-plants" class="hover:text-terracotta-dark transition-colors" @click="activeMegaTab = null">
+                  Shop All Plants &rarr;
+                </RouterLink>
+                <RouterLink to="/collections/plant-gifts" class="hover:text-terracotta-dark transition-colors" @click="activeMegaTab = null">
+                  Bundle &amp; Save
+                </RouterLink>
+                <RouterLink to="/collections/best-sellers" class="hover:text-terracotta-dark transition-colors" @click="activeMegaTab = null">
+                  Best Sellers
+                </RouterLink>
+              </div>
+              <a
+                href="#plant-quiz"
+                class="font-medium text-forest/80 hover:text-berry transition-colors"
+                @click="activeMegaTab = null"
+              >
+                Not sure where to start? <span class="underline">Take our Plant Finder Quiz</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </Transition>
+
+      <!-- Mobile Slide Drawer -->
+      <Transition
+        enter-active-class="transition duration-200 ease-out"
+        enter-from-class="opacity-0 -translate-y-2"
+        enter-to-class="opacity-100 translate-y-0"
+        leave-active-class="transition duration-150 ease-in"
+        leave-from-class="opacity-100 translate-y-0"
+        leave-to-class="opacity-0 -translate-y-2"
+      >
+        <div v-if="mobileMenuOpen" class="lg:hidden border-t border-border-warm bg-cream px-4 py-4 space-y-3">
+          <form @submit.prevent="submitSearch">
+            <input
+              v-model="searchQuery"
+              type="search"
+              placeholder="Search plants..."
+              class="w-full h-10 rounded-full bg-search border border-border-warm px-4 text-sm text-forest"
+            />
+          </form>
+          <div class="flex flex-col space-y-2">
+            <RouterLink
+              v-for="item in navItems"
+              :key="item.id"
+              :to="collectionRouteForLabel(item.label)"
+              class="py-1.5 text-xs font-medium tracking-[0.14em] uppercase border-b border-border-warm/60"
+              :class="item.highlight ? 'text-berry-nav' : 'text-forest'"
+              @click="mobileMenuOpen = false"
+            >
+              {{ item.label }}
+            </RouterLink>
+          </div>
+        </div>
+      </Transition>
+    </div>
+  </header>
+</template>

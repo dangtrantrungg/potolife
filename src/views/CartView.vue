@@ -1,0 +1,213 @@
+<script setup>
+import { RouterLink } from 'vue-router'
+import { storeToRefs } from 'pinia'
+import { useShopStore } from '@/stores/shop'
+import { useCatalogStore } from '@/stores/catalog'
+import { cartUpsells, cartPolicy } from '@/data/cartData'
+import PlantArt from '@/components/PlantArt.vue'
+import ProductCard from '@/components/ProductCard.vue'
+
+const shopStore = useShopStore()
+const catalogStore = useCatalogStore()
+const {
+  cartItems,
+  preDiscountSubtotal,
+  subtotal,
+  totalSavings,
+  christmasDelivery,
+  giftOptionsOpen,
+  giftNote,
+} = storeToRefs(shopStore)
+const { recentlyViewedProducts } = storeToRefs(catalogStore)
+</script>
+
+<template>
+  <main class="bg-cream text-forest min-h-screen py-12">
+    <div class="mx-auto max-w-[1360px] px-4 sm:px-8 lg:px-10">
+      <div class="flex items-baseline justify-between mb-8">
+        <h1 class="font-display font-normal text-4xl">Your Cart</h1>
+        <RouterLink to="/collections/all-plants" class="text-sm underline underline-offset-4 hover:text-terracotta-dark">
+          Continue shopping
+        </RouterLink>
+      </div>
+
+      <!-- Empty State -->
+      <div v-if="!cartItems.length" class="rounded-2xl bg-sand p-12 text-center space-y-4">
+        <p class="font-display text-3xl">Your cart is currently empty</p>
+        <p class="text-sm font-light text-forest/75">Browse our nursery collection to bring life to your space.</p>
+        <RouterLink
+          to="/collections/all-plants"
+          class="inline-block rounded-full bg-terracotta hover:bg-terracotta-dark text-cream px-8 py-3 text-xs sm:text-sm font-semibold transition-colors"
+        >
+          Shop All Plants
+        </RouterLink>
+      </div>
+
+      <!-- 2-Column Dedicated Cart Layout -->
+      <div v-else class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        <!-- Left Column: Items & Upsells -->
+        <div class="lg:col-span-8 space-y-8">
+          <div class="divide-y divide-border-warm rounded-2xl bg-sand/55 border border-border-warm p-6">
+            <div v-for="item in cartItems" :key="item.lineKey" class="py-5 first:pt-0 last:pb-0 flex gap-5">
+              <RouterLink
+                :to="`/products/${item.slug || 'split-leaf-philodendron'}`"
+                class="w-24 h-24 rounded-xl overflow-hidden bg-cream shrink-0 block"
+              >
+                <PlantArt :art="item.art" :alt="item.name" />
+              </RouterLink>
+
+              <div class="flex-1 flex flex-col sm:flex-row justify-between gap-4">
+                <div>
+                  <RouterLink
+                    :to="`/products/${item.slug || 'split-leaf-philodendron'}`"
+                    class="text-base font-medium hover:text-terracotta-dark"
+                  >
+                    {{ item.name }}
+                  </RouterLink>
+                  <p class="text-xs text-forest/65 mt-1">{{ item.variantLabel }}</p>
+                  <button
+                    type="button"
+                    class="mt-2 text-xs text-forest/60 hover:text-berry underline cursor-pointer"
+                    @click="shopStore.removeFromCart(item.lineKey)"
+                  >
+                    Remove
+                  </button>
+                </div>
+
+                <div class="flex sm:flex-col items-center sm:items-end justify-between">
+                  <div class="inline-flex items-center rounded-full border border-border-warm bg-white h-8">
+                    <button
+                      type="button"
+                      class="w-8 h-full hover:bg-sand rounded-l-full cursor-pointer"
+                      @click="shopStore.updateQuantity(item.lineKey, -1)"
+                    >
+                      &minus;
+                    </button>
+                    <span class="px-3 text-xs font-semibold">{{ item.qty }}</span>
+                    <button
+                      type="button"
+                      class="w-8 h-full hover:bg-sand rounded-r-full cursor-pointer"
+                      @click="shopStore.updateQuantity(item.lineKey, 1)"
+                    >
+                      +
+                    </button>
+                  </div>
+
+                  <div class="text-sm mt-2">
+                    <span v-if="item.compareAt" class="text-xs line-through text-forest/45 mr-2">
+                      ${{ (item.compareAt * item.qty).toFixed(2) }}
+                    </span>
+                    <span class="font-semibold">${{ (item.price * item.qty).toFixed(2) }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Goes Great With Upsells -->
+          <div>
+            <h2 class="font-display text-2xl mb-4">Goes great with</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div
+                v-for="up in cartUpsells"
+                :key="up.id"
+                class="rounded-2xl bg-sand p-4 flex items-center gap-3.5"
+              >
+                <div class="w-16 h-16 rounded-xl overflow-hidden bg-cream shrink-0">
+                  <PlantArt :art="up.art" :alt="up.name" />
+                </div>
+                <div class="min-w-0 flex-1">
+                  <p class="text-xs font-medium leading-snug">{{ up.name }}</p>
+                  <p class="text-xs font-semibold mt-1">${{ up.price.toFixed(2) }}</p>
+                </div>
+                <button
+                  type="button"
+                  class="rounded-full bg-forest text-cream px-3 py-1 text-xs font-semibold hover:bg-terracotta-dark cursor-pointer"
+                  @click="shopStore.addToCart(up, { size: 'One Size', potStyle: up.category, potColor: 'Standard', price: up.price })"
+                >
+                  + Add
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Summary Card -->
+        <aside class="lg:col-span-4 rounded-2xl bg-sand p-6 space-y-5 border border-border-warm">
+          <label class="flex items-center justify-between gap-3 cursor-pointer pb-4 border-b border-border-warm">
+            <div>
+              <p class="text-sm font-semibold">{{ cartPolicy.christmasDelivery.title }}</p>
+              <p class="text-xs text-forest/70">{{ cartPolicy.christmasDelivery.subtitle }}</p>
+            </div>
+            <input v-model="christmasDelivery" type="checkbox" class="h-4 w-4 accent-forest cursor-pointer" />
+          </label>
+
+          <div>
+            <button
+              type="button"
+              class="text-xs font-medium underline underline-offset-4 hover:text-terracotta-dark cursor-pointer"
+              @click="giftOptionsOpen = !giftOptionsOpen"
+            >
+              {{ giftOptionsOpen ? 'Hide gift options' : 'Add gift options.' }}
+            </button>
+            <div v-if="giftOptionsOpen" class="mt-3 space-y-2.5">
+              <input
+                v-model="giftNote.to"
+                type="text"
+                placeholder="To:"
+                class="w-full rounded-lg bg-white border border-border-warm px-3 py-2 text-xs"
+              />
+              <input
+                v-model="giftNote.from"
+                type="text"
+                placeholder="From:"
+                class="w-full rounded-lg bg-white border border-border-warm px-3 py-2 text-xs"
+              />
+              <textarea
+                v-model="giftNote.message"
+                rows="3"
+                placeholder="Your gift message..."
+                class="w-full rounded-lg bg-white border border-border-warm px-3 py-2 text-xs"
+              />
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-border-warm space-y-2">
+            <div class="flex items-baseline justify-between">
+              <span class="text-sm font-medium">Subtotal</span>
+              <div>
+                <span v-if="totalSavings > 0" class="text-xs line-through text-forest/45 mr-2">
+                  ${{ preDiscountSubtotal.toFixed(2) }}
+                </span>
+                <span class="text-xl font-semibold">${{ subtotal.toFixed(2) }}</span>
+              </div>
+            </div>
+            <p class="text-xs text-forest/65">{{ cartPolicy.taxShippingNotice }}</p>
+          </div>
+
+          <button
+            type="button"
+            class="w-full rounded-full bg-terracotta hover:bg-terracotta-dark text-cream py-3 text-sm font-semibold transition-colors cursor-pointer"
+            @click="shopStore.showToast('Checkout flow is mocked for preview only')"
+          >
+            Check out
+          </button>
+          <RouterLink
+            to="/collections/all-plants"
+            class="block text-center text-xs font-medium underline underline-offset-4 hover:text-terracotta-dark"
+          >
+            Continue shopping
+          </RouterLink>
+        </aside>
+      </div>
+
+      <!-- Recently Viewed -->
+      <section class="mt-16 pt-12 border-t border-border-warm">
+        <h2 class="font-display text-3xl mb-8">Recently viewed</h2>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-5">
+          <ProductCard v-for="rel in recentlyViewedProducts.slice(0, 4)" :key="rel.id" :product="rel" />
+        </div>
+      </section>
+    </div>
+  </main>
+</template>

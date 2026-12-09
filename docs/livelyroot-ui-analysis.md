@@ -1,13 +1,40 @@
-# Phân Tích Giao Diện Trang Chủ Lively Root
+---
+title: 'Phân Tích Giao Diện & Luồng E-Commerce Lively Root'
+description: 'Tài liệu phân tích UI/UX trang chủ và luồng mua hàng cốt lõi (PLP, Filter, PDP, Cart) của Lively Root làm chuẩn tham khảo cho dự án potolife.'
+version: v2.0.0
+last_updated: '2026-12-09'
+status: approved
+---
+
+# Phân Tích Giao Diện & Luồng E-Commerce Lively Root
 
 - **URL tham khảo:** `https://www.livelyroot.com/`
-- **Nền tảng:** Shopify (sử dụng progressive hydration `is-land` + Flickity carousel)
-- **Viewport kiểm tra:** `1123 × 914`
+- **Nền tảng:** Shopify (sử dụng progressive hydration `is-land`, Flickity carousel, Klaviyo Reviews)
+- **Phạm vi khảo sát:** Trang chủ (`/`), Danh sách & Lọc sản phẩm (`/collections/all-plants`), Chi tiết sản phẩm (`/products/...`), Slide-over Cart Drawer & Trang giỏ hàng (`/cart`) — bỏ qua luồng đăng nhập và checkout/thanh toán.
 - **Ngày ghi nhận:** 2026-12-09
 
 ---
 
-## 1. Cấu trúc tổng thể từ trên xuống dưới (20 phân khu)
+## 1. Luồng mua hàng cốt lõi (Core E-Commerce Flow)
+
+```mermaid
+flowchart LR
+  Home["Trang chủ (/)"] -->|"Click danh mục / CTA"| PLP["All Plants (/collections/all-plants)"]
+  PLP -->|"Lọc 8 nhóm facet / Sort / Show more"| PLP
+  PLP -->|"Chọn 1 cây"| PDP["Chi tiết sản phẩm (/products/handle)"]
+  PDP -->|"Chọn Size -> Kiểu chậu -> Màu chậu -> Add to cart"| Drawer["Slide-Over Cart Drawer"]
+  Drawer -->|"Chỉnh SL / Upsell / Free Gift $75+ / Gift Note"| Cart["Trang giỏ hàng (/cart)"]
+  Cart -->|"Check out"| Checkout["Checkout (ngoài phạm vi)"]
+```
+
+- **Trang chủ** đóng vai trò điều hướng cảm hứng & gợi ý nhanh (không cho chọn biến thể trên card).
+- **Collection PLP** gánh toàn bộ nhiệm vụ thu hẹp lựa chọn qua 8 nhóm filter đặc thù cho cây cảnh (ánh sáng, thú cưng, độ khó chăm sóc, kích thước, loại chậu...).
+- **PDP** tập trung cấu hình 3 tầng biến thể (**Size → Pot Style → Pot Color**) và hướng dẫn chăm sóc chi tiết.
+- **Cart Drawer** xử lý toàn bộ bước tinh chỉnh số lượng, quà tặng (`To / From / Message`), tùy chọn giao dịp lễ, upsell phụ kiện chăm sóc và ngưỡng quà tặng miễn phí (`$75+`).
+
+---
+
+## 2. Cấu trúc Trang chủ từ trên xuống dưới (20 phân khu)
 
 Trang chủ được xây dựng theo bố cục **Editorial + E-commerce**, kết hợp nhịp nhàng giữa các dải sản phẩm dày đặc và các block kể chuyện / hướng dẫn chọn cây:
 
@@ -34,7 +61,7 @@ Trang chủ được xây dựng theo bố cục **Editorial + E-commerce**, k�
 
 ---
 
-## 2. Điều hướng & Header
+## 3. Điều hướng & Header
 
 - **Hành vi Sticky:** Cả Announcement Bar (`0–47px`) và Header (`site-header`) đều bám cố định ở cạnh trên khi người dùng cuộn trang.
 - **Tầng 1 — Utility & Branding (`69px`):**
@@ -51,9 +78,9 @@ Trang chủ được xây dựng theo bố cục **Editorial + E-commerce**, k�
 
 ---
 
-## 3. Hệ thống thiết kế (Design System)
+## 4. Hệ thống thiết kế (Design System)
 
-### Bảng màu (Color Tokens)
+### 4-1. Bảng màu (Color Tokens)
 
 | Vai trò | Mã màu | CSS Token / Ghi chú |
 | --- | --- | --- |
@@ -68,18 +95,18 @@ Trang chủ được xây dựng theo bố cục **Editorial + E-commerce**, k�
 | Nhãn phụ Sage Green | `#d6e1b2` | `--color-scheme-2-bg` (chữ `#374932`, dùng cho `Best Seller`, `New this year!`) |
 | Nhãn phụ Olive Green | `#818b5e` | `--color-scheme-3-bg` (chữ `#ffffff`, dùng cho Patio Plants & chat FAB) |
 
-### Typography (Typekit)
+### 4-2. Typography (Typekit)
 
 - **Display / Tiêu đề:** `"ivymode", sans-serif` (weights `400`, `700`) — font display mang hơi hướng serif hiện đại, dùng cho logo chữ, tiêu đề `<h2>` của các section và Split Banner.
 - **Body / UI / Navigation:** `"sofia-pro", sans-serif` (weights `400`, `400 italic`, `500`, `700`) — font sans-serif hình học sạch sẽ, dùng cho menu in hoa, tên sản phẩm, giá, badge và văn bản thân bài.
 
-### Bo góc, Bóng đổ & Nhịp khoảng cách
+### 4-3. Bo góc, Bóng đổ & Nhịp khoảng cách
 
 - **Border Radius:**
-  - `9999px` (pill): các nút CTA, thanh tìm kiếm, tag `Personalizable`.
+  - `9999px` (pill): các nút CTA, thanh tìm kiếm, tag `Personalizable`, nút chọn Size tròn trên PDP.
   - `8px – 16px`: thẻ sản phẩm, thẻ danh mục, thẻ báo chí, tile ảnh trong Mega-menu, thẻ Dual Promo.
-  - `50%` (tròn): ảnh minh họa trong Dual Promo Grid và nút chat nổi.
-- **Shadows:** Thiết kế phẳng, phân tầng chủ yếu dựa vào sự tương phản giữa các mảng màu nền; bóng đổ chỉ dùng cho thẻ Testimonial ở trung tâm và nút chat nổi.
+  - `50%` (tròn): ảnh minh họa trong Dual Promo Grid, nút chat nổi và swatch màu chậu.
+- **Shadows:** Thiết kế phẳng, phân tầng chủ yếu dựa vào sự tương phản giữa các mảng màu nền; bóng đổ chỉ dùng cho thẻ Testimonial ở trung tâm, nút chat nổi và slide-over drawer.
 - **Spacing Tokens:**
   - `--page-width-padding: 40px`
   - `--grid-gutter: 22px`
@@ -90,54 +117,99 @@ Trang chủ được xây dựng theo bố cục **Editorial + E-commerce**, k�
 
 ---
 
-## 4. Chi tiết các mẫu Component
+## 5. Trang Danh Mục & Lọc Sản Phẩm (`/collections/all-plants`)
 
-### Hero Banner
-- Ảnh chụp tràn viền toàn chiều ngang (`399px`), nội dung chữ trắng căn giữa phủ lên trên gồm: eyebrow in hoa giãn chữ (`UP TO 30% OFF`), tiêu đề `ivymode` lớn (`The Holiday Shop`), mô tả ngắn và nút pill nổi bật (`#bc106a`).
-- Slide 2 chuyển sang thông điệp thương hiệu chung (*Bring life to your space*) kèm hai liên kết `Shop All Plants` và `Shop Gifts`.
+### 5-1. Bố cục tổng thể
+- **Collection Hero Banner:** Banner toàn chiều ngang với tiêu đề H1 **`All Plants`** (không hiển thị breadcrumb trên trang PLP).
+- **Cấu trúc 2 cột (Sidebar trái + Lưới sản phẩm phải):**
+  - Phía trên cột trái có khối link **`Shop by Collection`** (*All Plants*, *Pet Friendly Plants*, *Best Selling Plants*, *New Arrivals*, *Plant Gifts, Delivered*).
+  - Đầu lưới sản phẩm hiển thị bộ đếm số lượng theo bộ lọc hiện tại (ví dụ: **`184 products`** khi chưa lọc, **`67 products`** khi lọc *Moderate*).
 
-### Product Card (Lưới 5 cột)
-- **Kích thước & Ảnh:** Tỷ lệ **1:1 vuông** (`~200×200px`), đặt trong khung thẻ nền `#edebdd` bo góc (`~200×405px`).
-- **Badge & Nút phủ lên ảnh:**
-  - Góc trên phải: nút trái tim Wishlist (Swishlist).
-  - Góc dưới trái: badge chữ nhật xếp chồng — tag giảm giá `#bc106a` (`Up to 25% OFF`) và tag trạng thái `#d6e1b2` (`Best Seller` / `New this year!`).
-- **Thông tin bên dưới:**
-  - Tên cây (`sofia-pro`).
-  - Giá bán dạng `from $XX.XX` + giá gốc gạch ngang mờ.
-  - 5 sao đánh giá màu đất nung + số lượng review.
-  - Dòng `Pet Friendly` kèm icon dấu chân thú (nếu phù hợp thú cưng).
-  - Pill viền mảnh `✎ Personalizable`.
-- **Điểm cần lưu ý về UX:** Thẻ sản phẩm ngoài trang chủ **không có** bộ chọn màu chậu/kích thước (swatches) và **không có** nút thêm nhanh vào giỏ (Quick Add); người dùng cần bấm vào trang chi tiết sản phẩm (PDP) để cấu hình.
+### 5-2. Bộ lọc (8 nhóm Facet đóng/mở kèm số đếm)
 
-### Category & Promo Blocks
-- **Category Rows:** 6 cột đều nhau, ảnh dọc bo góc, nhãn tên đặt gọn bên dưới.
-- **Split Banners:** Tỷ lệ ~40/60 trên nền `#f6f5ee`, ảnh bo góc và nút CTA `#c99383`.
-  - *Lỗi hiển thị nhỏ được ghi nhận ở viewport `1123px`:* chữ `"d"` cuối của tiêu đề lớn `"Personalized"` trong banner *"Personalized Gifts"* bị đè/cắt nhẹ bởi cạnh trái của ảnh bên phải.
-- **Dual Promo Grid:** 2 thẻ ngang bằng nhau (*Indoor Plants* / *Patio Plants*) dùng khối màu đậm làm nền, text căn trái và ảnh cắt hình tròn bên phải.
+| Nhóm bộ lọc | Các tùy chọn & số lượng ghi nhận |
+| --- | --- |
+| **Plant Size** | Small (101), Medium (134), Large (21), Extra Large (39) |
+| **Pet Friendly** | Pet Safe (72) |
+| **Care Levels** | Easy (89), Moderate (67), Advanced (1) |
+| **Personalizable Pot** | Personalizable Pot (32) |
+| **Smart Watering Pot** | Smart Watering (25) |
+| **Pot Type** | Grower (141), Eco Pot (134), Smart Watering (25), Personalizable (32) |
+| **Light Levels** | Low / Shade (36), Bright Indirect (123), Direct Sunlight (87) |
+| **Water Needs** | Low (57), Medium (98), High (13) |
 
-### Footer
-- 4 cột không đều nhau:
-  - `Shop` (10 link)
-  - `Learn` (8 link)
-  - `Help` (8 link)
-  - Cột thương hiệu (`LR` monogram, `livelyroot.com / @livelyroot`, `GET IN TOUCH` -> `Email us`, và 7 icon mạng xã hội: Facebook, X, Pinterest, Instagram, TikTok, LinkedIn, YouTube).
-- Dòng bản quyền `© 2026 Lively Root` căn giữa ở đáy; không hiển thị dải icon phương thức thanh toán.
+- **Hành vi lọc:** Khi tích chọn một bộ lọc (ví dụ *Care Levels → Moderate*), hệ thống cập nhật query params trên URL (`?filter.p.m.custom_filters.care_level=Moderate`), cập nhật lại số lượng sản phẩm và hiển thị **active filter chip** ngay trong sidebar để người dùng gỡ nhanh.
 
----
-
-## 5. Điểm nhấn tương tác & E-Commerce UX
-
-- **Merchandising tự động:** Thanh thông báo (3 thông điệp) và Hero Carousel (2 slide) tự động luân phiên.
-- **Shop-the-room Hotspots (`<hot-spots>`):** Khu vực *Get Inspired* cho phép bấm vào 3 điểm `+` màu hồng trên ảnh phòng khách để cập nhật động thẻ sản phẩm tương ứng ngay bên cạnh (ví dụ: *Monstera Plant*).
-- **Guided Discovery (Plant Finder Quiz):** Xuất hiện nhất quán ở 3 điểm chạm (chân Mega-menu, Banner giữa trang và Footer) nhằm dẫn dắt khách hàng mới chọn đúng loại cây.
-- **Widget hỗ trợ & Tích hợp:** Nút chat Gorgias cố định ở góc dưới phải (`60×60px`, hình tròn); tích hợp Wishlist trên từng thẻ sản phẩm và chương trình khách hàng thân thiết *The Garden Club* (TYB).
-- **Popup:** Tài nguyên Klaviyo có được nạp trong DOM nhưng không tự bật popup gây gián đoạn khi cuộn trang chủ.
+### 5-3. Sắp xếp, Chế độ xem & Phân trang
+- **Sort Dropdown (10 tùy chọn):** *Sort*, *Featured* (mặc định), *Most relevant*, *Best selling*, *Alphabetically, A-Z*, *Alphabetically, Z-A*, *Price, low to high*, *Price, high to low*, *Date, old to new*, *Date, new to old*.
+- **Layout View Toggles (3 chế độ):**
+  - **Large:** Lưới 2 cột (thẻ lớn `~472px`).
+  - **Small (mặc định):** Lưới 3 cột desktop (`~311px`).
+  - **List:** Danh sách 1 cột dạng hàng ngang (`~954px`).
+- **Product Card trên PLP:** Hiển thị ảnh, badge góc trên trái (*UP TO 25% OFF*, *Best Seller*, *New Arrival*), nút tim Wishlist góc trên phải, tên, giá `"from $XX.XX"` + giá gạch ngang, sao đánh giá + số lượng review, và các nhãn *Pet Friendly*, *✎ Personalizable* (vẫn **không** hiển thị swatch màu chậu ngoài danh sách).
+- **Phân trang:** Tải mặc định **24 sản phẩm/lần**; bấm nút **`Show more`** (`?page=2`) để nối tiếp trang sau bằng AJAX mà giữ nguyên URL `/collections/all-plants`.
 
 ---
 
-## 6. Gợi ý token Tailwind CSS v4 cho dự án `potolife`
+## 6. Trang Chi Tiết Sản Phẩm (`/products/<handle>`)
 
-Nếu tái tạo phong cách này trong [src/assets/main.css](file:///d:/poto/src/assets/main.css) với Tailwind v4, có thể khai báo khối `@theme`:
+Tham chiếu trực tiếp từ trang **`Monstera Plant`** (`/products/split-leaf-philodendron`):
+
+### 6-1. Gallery Ảnh (Cột trái)
+- Thanh **7 thumbnail dọc** nằm cạnh khung ảnh chính lớn kèm mũi tên điều hướng **`< / >`**.
+- Ảnh chính tự động cập nhật theo **kiểu chậu** và **màu chậu** người dùng vừa chọn ở cột phải.
+
+### 6-2. Purchase Box (Cột phải)
+- **Header & Meta:** Breadcrumb (`Home > All Plants`), H1 **`Monstera Plant`** kèm nút tim Wishlist, tên khoa học H2 (*Monstera deliciosa*), dòng *"Also known as..."*, badge giảm giá (*25% Off* / *10% Off*), giá gốc gạch ngang + giá bán hiện tại, 5 sao đánh giá (*59 reviews*).
+- **Holiday Callout:** Nhắc nhở theo mùa (*"Gift shopping? Choose Christmas delivery in cart!"*).
+- **Bộ chọn biến thể 3 tầng:**
+  1. **Plant Size + Size Chart Modal:** Các nút tròn **`S`**, **`M`**, **`L`** (gạch chéo khi hết hàng), **`XL`** — thay đổi `?variant=...` và giá trực tiếp (ví dụ: *S Grower* `$41.00 → $30.75`, *M Grower* `$58.00 → $43.50`). Bấm **`Size chart`** mở modal minh họa đường kính chậu và chiều cao cây (*Petite* 2" / ≤7", *Small* 4" / ≤18", *Medium* 6" / ≤24", *X-Large* 10" / ≤39").
+  2. **Pot Style:** *Grower*, *Eco Pot*, và *Smart Watering* (mở khóa ở Size `M` với badge *New* + icon thông tin; ví dụ *M Smart Watering* `$83.00 → $74.70`).
+  3. **Pot Color Swatches:** *Varies* (Grower); *Coconut*, *Earl Grey*, *Chai*, *Macadamia* (Eco Pot); *Coconut*, *Earl Grey* (Smart Watering).
+- **CTA & Quy tắc đặt hàng:**
+  - Không có ô chỉnh số lượng ngay trên PDP (có thông báo giới hạn *"All sales are limited to 4 items per customer"* — chỉnh số lượng trong Cart).
+  - Không đặt input lời chúc trực tiếp trên PDP mẫu này mà dẫn hướng *"Gift options available in the cart"*.
+  - Nút chính **`Add to cart`** kèm cam kết **`30 Day Happiness Guarantee`** và thông báo vận chuyển theo vùng (*"No expedited shipping options..."*).
+
+### 6-3. Các khu vực bên dưới (Below-the-Fold)
+- **Description & Quick-Jump Links:** Accordion mô tả mở rộng kèm 3 link nhảy nhanh (*Care Guide*, *Plants You May Also Like*, *Customer Reviews and Photos*).
+- **Care Guide (9 Accordions):** Minh họa thực vật bên cạnh 9 mục đóng/mở: *Light*, *Water*, *Humidity*, *Temperature*, *Hardiness Zones*, *Fertilizing*, *Re-potting*, *Cleaning*, *Propagation*.
+- **Cross-sell & Recently Viewed:** Khối *"You might also like..."* và carousel **"Recently viewed"** (*Peace Lily*, *Monstera Plant*, *Money Tree*).
+- **Customer Reviews (Klaviyo Reviews):** Điểm trung bình **`4.83/5`** (`59 reviews`), thanh phân bố tỷ lệ sao (*88%* 5★, *7%* 4★, *5%* 3★), dải ảnh thực tế từ khách hàng, bộ lọc theo thuộc tính (*Gift*, *Plant experience*, *Location*), tìm kiếm & sắp xếp review.
+
+---
+
+## 7. Giỏ Hàng: Slide-Over Cart Drawer & Trang `/cart`
+
+### 7-1. Slide-Over Cart Drawer (Mở ngay sau khi bấm `Add to cart`)
+- **Danh sách sản phẩm:** Thumbnail, tên sản phẩm, tóm tắt biến thể (*Medium, Smart Watering, Coconut*), bộ tăng/giảm số lượng **`- / 1 / +`**, link **`Remove`**, giá gạch ngang + giá bán (`$83.00 → $74.70`) và nhãn chiết khấu (`10% OFF (-$8.30)`).
+- **Upsell phụ kiện (`Goes great with`):** Hàng ngang 3 thẻ kèm nút `+` thêm nhanh — *House Plant Invigorator* (`$5.00`), *Instant Plant Food* (`$17.95`), *Leaflet® Plant Monitor* (`$68.00`).
+- **Ngưỡng quà tặng miễn phí (`FREE GIFT ON ORDERS $75+`):** Tính dựa trên giá trước chiết khấu (`$83.00`), tự động thêm **Lively Root Holiday Tote Bag** (`$20.00 → Free :)`, badge `FREE TOTE`).
+- **Tùy chọn giao hàng & Quà tặng:**
+  - Công tắc gạt **`Christmas Delivery (Arrives between 12/21 – 12/24.)`**.
+  - **`Gifting? Add gift options.`** mở rộng form **`To:`**, **`From:`**, **`Message...`**, bản xem trước thiệp **Lively Root Gift Message Card**, và tùy chọn **Email a Gift Preview**.
+- **Tổng kết:** **Subtotal** (`$83.00 $74.70`), nút **`Check out`**, kèm ghi chú thuế/phí vận chuyển tính ở bước Checkout.
+
+### 7-2. Trang Giỏ Hàng Riêng (`/cart`)
+- Bố cục **2 cột**: bên trái là danh sách sản phẩm + khối upsell *Goes great with*; bên phải là thẻ tóm tắt nền xám (toggle Christmas Delivery, Subtotal, nút **`Check out`**, link **`Continue shopping`** và **`Add gift options.`**).
+- Phía dưới hiển thị carousel **"Recently viewed"** (ghi nhận thực tế: thanh thông báo `FREE GIFT ON ORDERS $75+` hiển thị ở Cart Drawer nhưng không hiện lại trên `/cart`).
+
+---
+
+## 8. Các mẫu Component tái sử dụng trên Trang chủ
+
+- **Hero Banner:** Ảnh tràn viền (`399px`), chữ trắng căn giữa, CTA pill `#bc106a` (Slide 1) hoặc `#c99383` (Slide 2).
+- **Product Card (Trang chủ 5 cột / PLP 3 cột):** Tỷ lệ ảnh **1:1** trên nền `#edebdd` bo góc; tim Wishlist góc trên phải; badge xếp chồng (`#bc106a` + `#d6e1b2`); `from $XX.XX` + giá gạch ngang; 5 sao terracotta; `Pet Friendly` & `✎ Personalizable`.
+- **Split Banners:** Tỷ lệ ~40/60 trên `#f6f5ee`. *(Lưu ý lỗi responsive trên web gốc ở `1123px`: chữ `"d"` cuối của `"Personalized"` bị đè nhẹ bởi ảnh — khi làm trên `potolife` dùng `min-w-0` để tránh).*
+- **Get Inspired Hotspots (`<hot-spots>`):** Ảnh phòng khách gắn các điểm `+` tương tác cập nhật thẻ sản phẩm bên cạnh.
+- **Dual Promo Grid:** 2 thẻ khối màu (`#343f32` và `#818b5e`) kèm ảnh cắt tròn.
+- **Footer:** 4 cột (*Shop* 10 links, *Learn* 8 links, *Help* 8 links, Brand/Social 7 icons) trên nền `#efece4`.
+
+---
+
+## 9. Áp dụng Token & Kiến trúc cho dự án `potolife`
+
+### 9-1. Token `@theme` (Tailwind CSS v4) trong `src/assets/main.css`
 
 ```css
 @theme {
@@ -154,3 +226,13 @@ Nếu tái tạo phong cách này trong [src/assets/main.css](file:///d:/poto/sr
   --color-olive: #818b5e;
 }
 ```
+
+### 9-2. Đề xuất Routes & Stores cho luồng E-Commerce `potolife`
+
+| Thành phần | Route / File đề xuất | Trách nhiệm chính |
+| --- | --- | --- |
+| Trang chủ | `/` (`HomeView.vue`) | 20 phân khu editorial, danh mục, best sellers, hotspots |
+| Danh sách & Lọc | `/collections/:slug` (`CollectionView.vue`) | 8 nhóm filter sidebar, sort, 3 layout toggle, phân trang `Show more` |
+| Chi tiết sản phẩm | `/products/:slug` (`ProductDetailView.vue`) | Gallery ảnh theo chậu, chọn Size / Pot / Color, Size Chart modal, Care Guide |
+| Giỏ hàng | `CartDrawer.vue` + `/cart` (`CartView.vue`) | Stepper số lượng, tiến trình quà tặng/freeship, upsell phụ kiện, gift note |
+| Pinia Stores | `useCatalogStore`, `useShopStore` | Dữ liệu cây, lọc/sắp xếp, wishlist, giỏ hàng & tính tổng trước/sau giảm |

@@ -1,0 +1,123 @@
+<script setup>
+import { ref } from 'vue'
+import { testimonials, journalFeatured, journalLatest } from '@/data/homeData'
+import PlantArt from './PlantArt.vue'
+
+const activeReview = ref(1)
+</script>
+
+<template>
+  <div>
+    <!-- Section 17: Social Proof — What Our Customers Say -->
+    <section class="reveal-section bg-sand py-14 lg:py-[68px]">
+      <div class="mx-auto max-w-[1360px] px-4 sm:px-8 lg:px-10">
+        <h2 class="font-display font-normal text-3xl sm:text-[36px] text-forest text-center mb-10">
+          What Our Customers Say
+        </h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+          <button
+            v-for="(item, idx) in testimonials"
+            :key="item.id"
+            type="button"
+            class="text-left rounded-2xl p-6 sm:p-8 transition-all duration-400 cursor-pointer border"
+            :class="
+              idx === activeReview
+                ? 'bg-cream border-border-warm shadow-lg md:-translate-y-2 md:scale-[1.03]'
+                : 'bg-cream/65 border-transparent hover:bg-cream/90'
+            "
+            @click="activeReview = idx"
+          >
+            <div class="flex items-center gap-0.5 text-terracotta text-sm mb-4" aria-label="5 out of 5 stars">
+              <span v-for="n in item.rating" :key="n">&#9733;</span>
+            </div>
+            <p class="text-[15px] font-light text-forest leading-relaxed mb-6">
+              &ldquo;{{ item.quote }}&rdquo;
+            </p>
+            <div class="pt-4 border-t border-border-warm flex items-center justify-between text-xs">
+              <div>
+                <p class="font-semibold text-forest">{{ item.author }}</p>
+                <p class="text-forest/60">{{ item.location }}</p>
+              </div>
+              <span class="rounded-full bg-sand px-3 py-1 text-[11px] font-medium text-forest/80">
+                {{ item.plant }}
+              </span>
+            </div>
+          </button>
+        </div>
+
+        <!-- 3-Dot Pagination -->
+        <div class="flex items-center justify-center gap-2.5 mt-8">
+          <button
+            v-for="(item, idx) in testimonials"
+            :key="item.id"
+            type="button"
+            :aria-label="`Highlight testimonial ${idx + 1}`"
+            class="h-2 rounded-full transition-all duration-300 cursor-pointer"
+            :class="idx === activeReview ? 'w-7 bg-forest' : 'w-2 bg-forest/30 hover:bg-forest/55'"
+            @click="activeReview = idx"
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 18: Editorial Blog — From the journal -->
+    <section id="journal" class="reveal-section mx-auto max-w-[1360px] px-4 sm:px-8 lg:px-10 py-14 lg:py-[68px]">
+      <div class="flex items-end justify-between mb-8 lg:mb-10">
+        <h2 class="font-display font-normal text-3xl sm:text-[36px] text-forest">From the journal</h2>
+        <a
+          href="#journal"
+          class="text-xs sm:text-sm font-medium text-forest underline underline-offset-4 hover:text-terracotta-dark transition-colors"
+        >
+          View all
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
+        <!-- Featured Article (Left) -->
+        <article class="lg:col-span-7 group flex flex-col">
+          <a href="#journal" class="block rounded-2xl overflow-hidden aspect-[16/10] bg-sand mb-5">
+            <div class="h-full w-full transition-transform duration-700 ease-out group-hover:scale-105">
+              <PlantArt :art="journalFeatured.art" :alt="journalFeatured.title" />
+            </div>
+          </a>
+          <span class="text-[11px] font-semibold tracking-[0.16em] uppercase text-terracotta-dark mb-2">
+            {{ journalFeatured.tag }} &middot; {{ journalFeatured.readTime }}
+          </span>
+          <h3 class="font-display font-normal text-2xl sm:text-[30px] leading-snug text-forest mb-3 group-hover:text-terracotta-dark transition-colors">
+            <a href="#journal">{{ journalFeatured.title }}</a>
+          </h3>
+          <p class="text-[15px] font-light text-forest/75 leading-relaxed max-w-xl">
+            {{ journalFeatured.excerpt }}
+          </p>
+        </article>
+
+        <!-- Latest Posts (Right Compact List) -->
+        <div class="lg:col-span-5 flex flex-col justify-between">
+          <p class="text-xs font-semibold tracking-[0.16em] uppercase text-forest/60 mb-4">Latest posts</p>
+          <div class="divide-y divide-border-warm flex-1 flex flex-col justify-between">
+            <article
+              v-for="post in journalLatest"
+              :key="post.id"
+              class="group py-4 first:pt-0 last:pb-0 flex items-center gap-4"
+            >
+              <a href="#journal" class="w-20 h-20 rounded-xl overflow-hidden bg-sand shrink-0 block">
+                <div class="h-full w-full transition-transform duration-500 group-hover:scale-105">
+                  <PlantArt :art="post.art" :alt="post.title" />
+                </div>
+              </a>
+              <div class="min-w-0">
+                <span class="text-[10px] font-semibold tracking-[0.14em] uppercase text-forest/60">
+                  {{ post.tag }} &middot; {{ post.readTime }}
+                </span>
+                <h4 class="text-sm sm:text-[15px] font-medium text-forest leading-snug mt-1 group-hover:text-terracotta-dark transition-colors">
+                  <a href="#journal">{{ post.title }}</a>
+                </h4>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</template>
