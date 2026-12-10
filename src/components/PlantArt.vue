@@ -1,5 +1,7 @@
 <script setup>
-defineProps({
+import { ref, computed, watch } from 'vue'
+
+const props = defineProps({
   art: {
     type: String,
     required: true,
@@ -9,13 +11,68 @@ defineProps({
     default: 'Botanical illustration',
   },
 })
+
+const PHOTO_MAP = {
+  'hero-living': { file: 'hero-living.webp', position: 'object-center', eager: true },
+  'hero-holiday': { file: 'hero-holiday.webp', position: 'object-center', eager: true },
+  'living-room': { file: 'living-room.webp', position: 'object-[center_58%]' },
+  unboxing: { file: 'workshop-bamboo.webp', position: 'object-center' },
+  'gift-box': { file: 'pot-kham-trai-tron.webp', position: 'object-center' },
+  'bamboo-pot': { file: 'pot-tre-tron.webp', position: 'object-center' },
+  'pearl-pot': { file: 'pot-kham-trai-tron.webp', position: 'object-center' },
+  'pearl-vase': { file: 'pot-kham-trai-cao.webp', position: 'object-center' },
+  monstera: { file: 'plant-trau-ba-thanh-xuan.webp', position: 'object-center' },
+  ficus: { file: 'plant-hanh-phuc.webp', position: 'object-center' },
+  patio: { file: 'plant-hanh-phuc.webp', position: 'object-center' },
+  snake: { file: 'plant-mon-quan-am.webp', position: 'object-center' },
+  calathea: { file: 'plant-trau-ba-sua.webp', position: 'object-center' },
+  airplant: { file: 'plant-trau-ba-sua.webp', position: 'object-center' },
+  poinsettia: { file: 'plant-van-loc.webp', position: 'object-center' },
+  succulent: { file: 'plant-van-loc.webp', position: 'object-center' },
+  pine: { file: 'hero-holiday.webp', position: 'object-center' },
+  bromeliad: { file: 'flower-thu-hai-duong.webp', position: 'object-center' },
+  orchid: { file: 'flower-lan-ho-diep-studio.webp', position: 'object-center' },
+  'orchid-white': { file: 'flower-lan-ho-diep-trang.webp', position: 'object-[center_35%]' },
+  'orchid-spotted': { file: 'flower-lan-ho-diep-cham.webp', position: 'object-center' },
+}
+
+const imgFailed = ref(false)
+
+watch(
+  () => props.art,
+  () => {
+    imgFailed.value = false
+  },
+)
+
+const photoConfig = computed(() => PHOTO_MAP[props.art] || null)
+const photoSrc = computed(() =>
+  photoConfig.value ? `${import.meta.env.BASE_URL}images/potolife/${photoConfig.value.file}` : '',
+)
+const showPhoto = computed(() => Boolean(photoSrc.value) && !imgFailed.value)
 </script>
 
 <template>
-  <div class="relative h-full w-full overflow-hidden select-none" role="img" :aria-label="alt">
-    <!-- Hero Holiday Scene -->
+  <div
+    class="relative h-full w-full overflow-hidden select-none"
+    :role="showPhoto ? undefined : 'img'"
+    :aria-label="showPhoto ? undefined : alt"
+  >
+    <!-- Real Potolife Photography -->
+    <img
+      v-if="showPhoto"
+      :src="photoSrc"
+      :alt="alt"
+      :loading="photoConfig.eager ? 'eager' : 'lazy'"
+      decoding="async"
+      class="h-full w-full object-cover"
+      :class="photoConfig.position"
+      @error="imgFailed = true"
+    />
+
+    <!-- Hero Holiday Scene (SVG Fallback) -->
     <svg
-      v-if="art === 'hero-holiday'"
+      v-else-if="art === 'hero-holiday'"
       viewBox="0 0 1200 460"
       preserveAspectRatio="xMidYMid slice"
       class="h-full w-full"

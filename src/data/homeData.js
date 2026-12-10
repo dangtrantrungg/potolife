@@ -196,21 +196,21 @@ export const inspireHotspots = [
     id: 'spot-monstera',
     x: 24,
     y: 44,
-    label: 'Floor Corner — Monstera Deliciosa',
+    label: 'Floor Corner — Cây Trầu Bà Lá Lỗ',
     product: bestSellers[0],
   },
   {
     id: 'spot-orchid',
     x: 56,
     y: 56,
-    label: 'Coffee Table — White Waterfall Orchid',
+    label: 'Coffee Table — Lan Hồ Điệp Trắng Anh Đào',
     product: bestSellers[2],
   },
   {
     id: 'spot-snake',
     x: 78,
     y: 34,
-    label: 'Console Shelf — Laurentii Snake Plant',
+    label: 'Console Shelf — Cây Thiết mộc lan',
     product: bestSellers[1],
   },
 ]
@@ -243,7 +243,7 @@ export const testimonials = [
       'My Monstera arrived wrapped like royalty—not a single bruised leaf, and the soil was still lightly damp from the nursery.',
     author: 'Hannah M.',
     location: 'Austin, TX',
-    plant: 'Monstera Deliciosa',
+    plant: 'Cây Trầu Bà Lá Lỗ',
     rating: 5,
   },
   {
@@ -252,7 +252,7 @@ export const testimonials = [
       'Sent a personalized White Orchid to my mom for the holidays. The engraved pot looked boutique-grade and made her entire week.',
     author: 'Daniel K.',
     location: 'Seattle, WA',
-    plant: 'Engraved Ceramic Orchid',
+    plant: 'Lan Hồ Điệp Bạch Tuyết',
     rating: 5,
   },
   {
@@ -261,7 +261,7 @@ export const testimonials = [
       'The Plant Finder Quiz matched me with low-light pet-safe plants that actually thrive in my apartment. Care cards are super clear.',
     author: 'Priya S.',
     location: 'Chicago, IL',
-    plant: 'Rattlesnake Calathea',
+    plant: 'Cây Trầu Bà Lụa',
     rating: 5,
   },
 ]

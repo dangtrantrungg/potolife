@@ -1,27 +1,27 @@
 export const cartUpsells = [
   {
     id: 'up-invigorator',
-    name: 'House Plant Invigorator',
+    name: 'Chậu tre phối hai màu',
     price: 5.0,
     compareAt: null,
-    art: 'airplant',
-    category: 'Care Add-on',
+    art: 'bamboo-pot',
+    category: 'Chậu tre Pótơ',
   },
   {
     id: 'up-plant-food',
-    name: 'Instant Plant Food',
+    name: 'Chậu tre cuộn vàng tự nhiên',
     price: 17.95,
     compareAt: null,
-    art: 'succulent',
-    category: 'Care Add-on',
+    art: 'pearl-pot',
+    category: 'Chậu tre Pótơ',
   },
   {
     id: 'up-leaflet-monitor',
-    name: 'Leaflet® Plant Monitor',
-    price: 68.0,
+    name: 'Hoa cúc họa mi kép trắng',
+    price: 15.0,
     compareAt: null,
     art: 'bromeliad',
-    category: 'Smart Sensor',
+    category: 'Hoa Pótơ',
   },
 ]
 
