@@ -17,9 +17,20 @@ export const useShopStore = defineStore('shop', () => {
     message: '',
     emailPreview: false,
   })
+  const user = ref(null)
+  const mockOrders = ref([
+    {
+      id: 'POTO-2026-7910',
+      date: 'Nov 18, 2026',
+      status: 'Delivered',
+      total: 83.0,
+      itemsCount: 2,
+    },
+  ])
 
   let toastTimer = null
 
+  const isLoggedIn = computed(() => Boolean(user.value))
   const cartCount = computed(() => cartItems.value.reduce((sum, item) => sum + item.qty, 0))
 
   // Lively Root calculates the $75+ free gift threshold from pre-discount subtotal.
@@ -129,10 +140,63 @@ export const useShopStore = defineStore('shop', () => {
     return true
   }
 
+  function login(email, password) {
+    const cleanEmail = (email || '').trim()
+    if (!cleanEmail.includes('@') || !password) {
+      showToast('Please enter a valid email and password')
+      return false
+    }
+    const rawName = cleanEmail.split('@')[0].replace(/[._-]+/g, ' ')
+    const displayName = rawName.replace(/\b\w/g, (c) => c.toUpperCase())
+    user.value = {
+      name: displayName || 'Plant Lover',
+      email: cleanEmail,
+      tier: 'Garden Club Member',
+      rootsPoints: 240,
+    }
+    showToast(`Welcome back, ${user.value.name}!`)
+    return true
+  }
+
+  function register(name, email, password) {
+    const cleanName = (name || '').trim()
+    const cleanEmail = (email || '').trim()
+    if (!cleanName || !cleanEmail.includes('@') || (password || '').length < 6) {
+      showToast('Enter your name, valid email, and password (6+ chars)')
+      return false
+    }
+    user.value = {
+      name: cleanName,
+      email: cleanEmail,
+      tier: 'Seedling Member',
+      rootsPoints: 100,
+    }
+    showToast(`Welcome to potolife, ${cleanName}! (+100 bonus Roots)`)
+    return true
+  }
+
+  function logout() {
+    user.value = null
+    showToast('Signed out of your account')
+  }
+
+  function resetPassword(email) {
+    const cleanEmail = (email || '').trim()
+    if (!cleanEmail.includes('@')) {
+      showToast('Please enter a valid email address')
+      return false
+    }
+    showToast(`Password reset link sent to ${cleanEmail}`)
+    return true
+  }
+
   return {
     wishlistIds,
     cartItems,
     cartCount,
+    user,
+    isLoggedIn,
+    mockOrders,
     preDiscountSubtotal,
     subtotal,
     totalSavings,
@@ -151,6 +215,10 @@ export const useShopStore = defineStore('shop', () => {
     updateQuantity,
     removeFromCart,
     subscribeNewsletter,
+    login,
+    register,
+    logout,
+    resetPassword,
     showToast,
   }
 })

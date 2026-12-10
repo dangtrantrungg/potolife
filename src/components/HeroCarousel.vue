@@ -1,10 +1,13 @@
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { RouterLink } from 'vue-router'
 import { heroSlides } from '@/data/homeData'
+import { useI18n } from '@/composables/useI18n'
 import PlantArt from './PlantArt.vue'
 
+const { t } = useI18n()
 const activeIndex = ref(0)
+const localizedSlide = computed(() => t('hero.slides')[activeIndex.value])
 let timer = null
 
 function goTo(idx) {
@@ -47,14 +50,14 @@ onUnmounted(() => {
 
         <!-- Centered Hero Copy -->
         <div class="relative z-10 h-full mx-auto max-w-3xl px-6 flex flex-col items-center justify-center text-center text-cream">
-          <span class="text-[11px] sm:text-xs font-semibold tracking-[0.2em] uppercase text-cream/90 mb-3">
-            {{ heroSlides[activeIndex].eyebrow }}
+          <span class="text-[12px] sm:text-xs font-semibold tracking-[0.2em] uppercase text-cream/90 mb-3">
+            {{ localizedSlide.eyebrow }}
           </span>
           <h1 class="font-display font-normal text-4xl sm:text-5xl lg:text-[54px] leading-[1.08] tracking-tight mb-4">
-            {{ heroSlides[activeIndex].title }}
+            {{ localizedSlide.title }}
           </h1>
           <p class="max-w-xl text-sm sm:text-base font-light text-cream/90 mb-7">
-            {{ heroSlides[activeIndex].subtitle }}
+            {{ localizedSlide.subtitle }}
           </p>
 
           <div class="flex flex-wrap items-center justify-center gap-4">
@@ -67,14 +70,14 @@ onUnmounted(() => {
                   : 'bg-terracotta hover:bg-terracotta-dark text-cream'
               "
             >
-              {{ heroSlides[activeIndex].ctaLabel }}
+              {{ localizedSlide.ctaLabel }}
             </RouterLink>
             <RouterLink
-              v-if="heroSlides[activeIndex].secondaryLabel"
+              v-if="localizedSlide.secondaryLabel"
               to="/collections/plant-gifts"
               class="rounded-full border border-cream/70 px-7 py-3 text-xs sm:text-sm font-medium text-cream hover:bg-cream hover:text-forest transition-colors duration-300"
             >
-              {{ heroSlides[activeIndex].secondaryLabel }}
+              {{ localizedSlide.secondaryLabel }}
             </RouterLink>
           </div>
         </div>

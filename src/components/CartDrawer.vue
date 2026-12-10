@@ -3,10 +3,12 @@ import { computed, onMounted, onUnmounted } from 'vue'
 import { RouterLink } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { useShopStore } from '@/stores/shop'
-import { cartUpsells, freeGiftRule, cartPolicy } from '@/data/cartData'
+import { useI18n } from '@/composables/useI18n'
+import { cartUpsells, freeGiftRule } from '@/data/cartData'
 import PlantArt from './PlantArt.vue'
 
 const shopStore = useShopStore()
+const { t } = useI18n()
 const {
   cartDrawerOpen,
   cartItems,
@@ -56,7 +58,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown))
         <!-- Drawer Header -->
         <div class="px-5 py-4 border-b border-border-warm flex items-center justify-between">
           <div class="flex items-center gap-2">
-            <h2 class="font-display text-2xl">Your Cart</h2>
+            <h2 class="font-display text-2xl">{{ t('cart.yourCart') }}</h2>
             <span class="rounded-full bg-sand px-2.5 py-0.5 text-xs font-semibold">{{ cartCount }}</span>
           </div>
           <button
@@ -71,8 +73,8 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown))
 
         <!-- Free Gift Threshold Bar -->
         <div class="px-5 py-3 bg-sand/70 border-b border-border-warm">
-          <div class="flex items-center justify-between text-[11px] font-semibold tracking-wider uppercase mb-1.5">
-            <span>{{ freeGiftRule.title }}</span>
+          <div class="flex items-center justify-between text-[12px] font-semibold tracking-wider uppercase mb-1.5">
+            <span>{{ t('cart.freeGiftTitle') }}</span>
             <span class="text-berry">{{ progressPercent }}%</span>
           </div>
           <div class="h-1.5 w-full rounded-full bg-border-warm overflow-hidden mb-1.5">
@@ -84,11 +86,11 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown))
           </div>
           <p class="text-xs text-forest/75">
             <span v-if="freeGiftUnlocked" class="font-medium text-sage-text">
-              Congrats! You unlocked a FREE {{ freeGiftRule.giftItem.name }}!
+              {{ t('cart.unlockedMsg') }} {{ freeGiftRule.giftItem.name }}!
             </span>
             <span v-else>
-              Add <strong>${{ amountToFreeGift.toFixed(2) }}</strong> more to unlock a free gift
-              <span class="opacity-70">{{ freeGiftRule.footnote }}</span>
+              {{ t('cart.addWord') }} <strong>${{ amountToFreeGift.toFixed(2) }}</strong> {{ t('cart.moreToUnlock') }}
+              <span class="opacity-70">{{ t('cart.freeGiftFootnote') }}</span>
             </span>
           </p>
         </div>
@@ -97,16 +99,16 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown))
         <div class="flex-1 overflow-y-auto px-5 py-4 space-y-5">
           <!-- Empty State -->
           <div v-if="!cartItems.length" class="py-12 text-center space-y-4">
-            <p class="font-display text-2xl text-forest">Your cart is empty</p>
+            <p class="font-display text-2xl text-forest">{{ t('cart.emptyTitle') }}</p>
             <p class="text-sm font-light text-forest/70">
-              Explore nursery-fresh indoor plants, ceramic pots, and thoughtful gifts.
+              {{ t('cart.emptySub') }}
             </p>
             <RouterLink
               to="/collections/all-plants"
               class="inline-block rounded-full bg-terracotta hover:bg-terracotta-dark text-cream px-7 py-2.5 text-xs font-semibold tracking-wide transition-colors"
               @click="closeDrawer"
             >
-              Shop All Plants
+              {{ t('cart.shopAll') }}
             </RouterLink>
           </div>
 
@@ -136,10 +138,10 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown))
                   </RouterLink>
                   <button
                     type="button"
-                    class="text-[11px] text-forest/55 hover:text-berry underline cursor-pointer shrink-0"
+                    class="text-[12px] text-forest/55 hover:text-berry underline cursor-pointer shrink-0"
                     @click="shopStore.removeFromCart(item.lineKey)"
                   >
-                    Remove
+                    {{ t('cart.remove') }}
                   </button>
                 </div>
 
@@ -189,21 +191,21 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown))
                 <PlantArt :art="freeGiftRule.giftItem.art" :alt="freeGiftRule.giftItem.name" />
               </div>
               <div class="flex-1 min-w-0">
-                <span class="inline-block rounded px-1.5 py-0.5 text-[10px] font-semibold bg-berry text-cream mb-0.5">
+                <span class="inline-block rounded px-1.5 py-0.5 text-[11px] font-semibold bg-berry text-cream mb-0.5">
                   {{ freeGiftRule.giftItem.badge }}
                 </span>
                 <p class="text-xs font-medium text-forest">{{ freeGiftRule.giftItem.name }}</p>
               </div>
               <div class="text-right text-xs">
                 <span class="block line-through text-forest/45">${{ freeGiftRule.giftItem.compareAt.toFixed(2) }}</span>
-                <span class="font-semibold text-sage-text">Free :)</span>
+                <span class="font-semibold text-sage-text">{{ t('cart.freeLabel') }}</span>
               </div>
             </div>
           </div>
 
           <!-- Upsells: Goes Great With -->
           <div class="pt-1">
-            <p class="text-xs font-semibold uppercase tracking-wider text-forest/70 mb-2.5">Goes great with</p>
+            <p class="text-xs font-semibold text-forest mb-2.5">{{ t('cart.goesGreatWith') }}</p>
             <div class="grid grid-cols-3 gap-2.5">
               <div
                 v-for="up in cartUpsells"
@@ -213,9 +215,9 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown))
                 <div class="aspect-square rounded-lg overflow-hidden bg-cream/60">
                   <PlantArt :art="up.art" :alt="up.name" />
                 </div>
-                <p class="text-[11px] font-medium leading-tight text-forest line-clamp-2">{{ up.name }}</p>
+                <p class="text-[12px] font-medium leading-tight text-forest line-clamp-2">{{ up.name }}</p>
                 <div class="flex items-center justify-between">
-                  <span class="text-[11px] font-semibold">${{ up.price.toFixed(2) }}</span>
+                  <span class="text-[12px] font-semibold">${{ up.price.toFixed(2) }}</span>
                   <button
                     type="button"
                     :aria-label="`Add ${up.name}`"
@@ -233,8 +235,8 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown))
           <div v-if="cartItems.length" class="space-y-3 pt-2 border-t border-border-warm">
             <label class="flex items-center justify-between gap-3 rounded-xl bg-sand/60 p-3 cursor-pointer">
               <div>
-                <p class="text-xs font-semibold text-forest">{{ cartPolicy.christmasDelivery.title }}</p>
-                <p class="text-[11px] text-forest/70">{{ cartPolicy.christmasDelivery.subtitle }}</p>
+                <p class="text-xs font-semibold text-forest">{{ t('cart.christmasTitle') }}</p>
+                <p class="text-[12px] text-forest/70">{{ t('cart.christmasSub') }}</p>
               </div>
               <input v-model="christmasDelivery" type="checkbox" class="h-4 w-4 accent-forest cursor-pointer" />
             </label>
@@ -245,36 +247,36 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown))
                 class="text-xs font-medium text-forest underline underline-offset-4 hover:text-terracotta-dark cursor-pointer"
                 @click="giftOptionsOpen = !giftOptionsOpen"
               >
-                {{ giftOptionsOpen ? 'Hide gift options' : 'Gifting? Add gift options.' }}
+                {{ giftOptionsOpen ? t('cart.hideGift') : t('cart.addGift') }}
               </button>
 
               <div v-if="giftOptionsOpen" class="mt-3 rounded-xl bg-sand/70 p-3.5 space-y-2.5">
-                <p class="text-[11px] font-semibold uppercase tracking-wider text-forest/70">
-                  {{ cartPolicy.giftMessageTemplate.cardTitle }}
+                <p class="text-[12px] font-semibold text-forest/75">
+                  {{ t('cart.giftCardTitle') }}
                 </p>
                 <div class="grid grid-cols-2 gap-2">
                   <input
                     v-model="giftNote.to"
                     type="text"
-                    placeholder="To:"
+                    :placeholder="t('cart.giftToPlaceholder')"
                     class="rounded-lg bg-white border border-border-warm px-3 py-1.5 text-xs focus:outline-none focus:border-forest/40"
                   />
                   <input
                     v-model="giftNote.from"
                     type="text"
-                    placeholder="From:"
+                    :placeholder="t('cart.giftFromPlaceholder')"
                     class="rounded-lg bg-white border border-border-warm px-3 py-1.5 text-xs focus:outline-none focus:border-forest/40"
                   />
                 </div>
                 <textarea
                   v-model="giftNote.message"
                   rows="2"
-                  placeholder="Write your personalized gift message..."
+                  :placeholder="t('cart.giftMessagePlaceholder')"
                   class="w-full rounded-lg bg-white border border-border-warm px-3 py-1.5 text-xs focus:outline-none focus:border-forest/40"
                 />
-                <label class="flex items-center gap-2 text-[11px] text-forest/80 cursor-pointer">
+                <label class="flex items-center gap-2 text-[12px] text-forest/80 cursor-pointer">
                   <input v-model="giftNote.emailPreview" type="checkbox" class="accent-forest" />
-                  <span>{{ cartPolicy.giftMessageTemplate.emailPreviewLabel }}</span>
+                  <span>{{ t('cart.giftEmailPreview') }}</span>
                 </label>
               </div>
             </div>
@@ -284,7 +286,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown))
         <!-- Drawer Footer -->
         <div v-if="cartItems.length" class="px-5 py-4 bg-linen border-t border-border-warm space-y-3">
           <div class="flex items-baseline justify-between">
-            <span class="text-sm font-medium">Subtotal</span>
+            <span class="text-sm font-medium">{{ t('cart.subtotal') }}</span>
             <div class="text-right">
               <span v-if="totalSavings > 0" class="text-xs line-through text-forest/45 mr-2">
                 ${{ preDiscountSubtotal.toFixed(2) }}
@@ -292,22 +294,22 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown))
               <span class="text-base font-semibold">${{ subtotal.toFixed(2) }}</span>
             </div>
           </div>
-          <p class="text-[11px] text-forest/65">{{ cartPolicy.taxShippingNotice }}</p>
+          <p class="text-[12px] text-forest/65">{{ t('cart.taxShipping') }}</p>
           <div class="grid grid-cols-2 gap-2.5">
             <RouterLink
               to="/cart"
               class="rounded-full border border-forest/35 py-2.5 text-center text-xs font-semibold hover:bg-sand transition-colors"
               @click="closeDrawer"
             >
-              View Cart
+              {{ t('cart.viewCart') }}
             </RouterLink>
-            <button
-              type="button"
-              class="rounded-full bg-terracotta hover:bg-terracotta-dark text-cream py-2.5 text-xs font-semibold transition-colors cursor-pointer"
-              @click="shopStore.showToast('Checkout flow is mocked for preview only')"
+            <RouterLink
+              to="/checkout"
+              class="rounded-full bg-terracotta hover:bg-terracotta-dark text-cream py-2.5 text-center text-xs font-semibold transition-colors"
+              @click="closeDrawer"
             >
-              Check out
-            </button>
+              {{ t('cart.checkout') }}
+            </RouterLink>
           </div>
         </div>
       </aside>

@@ -1,4 +1,5 @@
 import { catalogProducts } from './catalogData'
+import { journalArticles } from './pagesData'
 
 export const announcements = [
   'The Holiday Shop — Up to 30% OFF Seasonal Favorites',
@@ -265,46 +266,9 @@ export const testimonials = [
   },
 ]
 
-export const journalFeatured = {
-  id: 'j-featured',
-  tag: 'CARE GUIDE',
-  title: 'How to Transition Holiday Plants Into Year-Round Houseplants',
-  excerpt:
-    'From adjusting winter watering rhythms to giving your poinsettia and Norfolk pine bright indirect light after the festivities.',
-  readTime: '5 min read',
-  art: 'poinsettia',
-}
+export const journalFeatured = journalArticles[0]
 
-export const journalLatest = [
-  {
-    id: 'j1',
-    tag: 'PET SAFE',
-    title: '7 Non-Toxic Plants That Thrive Alongside Curious Cats & Dogs',
-    readTime: '4 min read',
-    art: 'calathea',
-  },
-  {
-    id: 'j2',
-    tag: 'STYLING',
-    title: 'Choosing the Right Ceramic Planter Size for Root Health',
-    readTime: '3 min read',
-    art: 'ficus',
-  },
-  {
-    id: 'j3',
-    tag: 'BEGINNER',
-    title: 'Why Yellow Leaves Happen—and How to Fix Moisture Balance',
-    readTime: '6 min read',
-    art: 'monstera',
-  },
-  {
-    id: 'j4',
-    tag: 'GIFTING',
-    title: 'Meaningful Living Gifts for Housewarmings & Milestones',
-    readTime: '4 min read',
-    art: 'gift-box',
-  },
-]
+export const journalLatest = journalArticles.slice(1, 5)
 
 export const footerColumns = [
   {

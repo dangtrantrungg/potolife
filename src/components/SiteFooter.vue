@@ -3,11 +3,18 @@ import { ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { useShopStore } from '@/stores/shop'
+import { useI18n } from '@/composables/useI18n'
 import { footerColumns } from '@/data/homeData'
 import { collectionRouteForLabel } from '@/utils/collectionRoute'
 
 const shopStore = useShopStore()
+const { t } = useI18n()
 const { newsletterSubscribed } = storeToRefs(shopStore)
+
+function colHeadingLabel(heading) {
+  const map = { Shop: 'footer.shop', Learn: 'footer.learn', Help: 'footer.help' }
+  return map[heading] ? t(map[heading]) : heading
+}
 
 const email = ref('')
 const chatOpen = ref(false)
@@ -26,9 +33,9 @@ function handleSubscribe() {
     <section class="bg-cream border-t border-border-warm py-10">
       <div class="mx-auto max-w-[1360px] px-4 sm:px-8 lg:px-10 flex flex-col lg:flex-row items-center justify-between gap-6">
         <div class="text-center lg:text-left">
-          <h2 class="font-display font-normal text-2xl sm:text-[28px] text-forest">Grow your Roots</h2>
+          <h2 class="font-display font-normal text-2xl sm:text-[30px] text-forest">{{ t('footer.growRoots') }}</h2>
           <p class="text-sm font-light text-forest/75">
-            Get the latest on new plants, seasonal discounts &amp; care tips!
+            {{ t('footer.growRootsSub') }}
           </p>
         </div>
 
@@ -38,7 +45,7 @@ function handleSubscribe() {
             type="email"
             required
             :disabled="newsletterSubscribed"
-            :placeholder="newsletterSubscribed ? 'You are subscribed!' : 'Enter your email address'"
+            :placeholder="newsletterSubscribed ? t('footer.subscribedPlaceholder') : t('footer.emailPlaceholder')"
             aria-label="Email address"
             class="flex-1 h-11 rounded-l-full bg-white border border-r-0 border-border-warm px-5 text-sm text-forest placeholder:text-forest/45 focus:outline-none focus:border-forest/40 disabled:bg-sand/60"
           />
@@ -47,7 +54,7 @@ function handleSubscribe() {
             :disabled="newsletterSubscribed"
             class="h-11 rounded-r-full bg-terracotta hover:bg-terracotta-dark disabled:bg-olive text-cream px-6 text-xs sm:text-sm font-semibold tracking-wide transition-colors cursor-pointer whitespace-nowrap"
           >
-            {{ newsletterSubscribed ? 'Subscribed' : 'Subscribe' }}
+            {{ newsletterSubscribed ? t('footer.subscribed') : t('footer.subscribe') }}
           </button>
         </form>
       </div>
@@ -60,13 +67,13 @@ function handleSubscribe() {
           <!-- Shop, Learn, Help Columns -->
           <div v-for="col in footerColumns" :key="col.heading">
             <h3 class="text-xs font-semibold tracking-[0.16em] uppercase text-forest mb-4">
-              {{ col.heading }}
+              {{ colHeadingLabel(col.heading) }}
             </h3>
             <ul class="space-y-2">
               <li v-for="link in col.links" :key="link">
                 <RouterLink
-                  :to="col.heading === 'Shop' ? collectionRouteForLabel(link) : '/collections/all-plants'"
-                  class="text-[13px] font-light text-ink/80 hover:text-terracotta-dark transition-colors"
+                  :to="collectionRouteForLabel(link)"
+                  class="text-[14px] font-light text-ink/80 hover:text-terracotta-dark transition-colors"
                 >
                   {{ link }}
                 </RouterLink>
@@ -80,14 +87,14 @@ function handleSubscribe() {
               PL
             </div>
             <p class="text-sm font-medium text-forest">potolife.com / @potolife</p>
-            <p class="text-[11px] font-semibold tracking-[0.16em] uppercase text-forest/60 mt-4 mb-1">
-              Get in touch
+            <p class="text-[12px] font-semibold tracking-[0.16em] uppercase text-forest/60 mt-4 mb-1">
+              {{ t('footer.getInTouch') }}
             </p>
             <a
               href="mailto:hello@potolife.com"
               class="text-sm text-forest underline underline-offset-4 hover:text-terracotta-dark transition-colors mb-5"
             >
-              Email us
+              {{ t('footer.emailUs') }}
             </a>
 
             <div class="flex flex-wrap items-center gap-2">
@@ -96,7 +103,7 @@ function handleSubscribe() {
                 :key="social"
                 href="#top"
                 :aria-label="social"
-                class="w-8 h-8 rounded-full border border-forest/20 flex items-center justify-center text-[10px] font-semibold text-forest hover:bg-forest hover:text-cream transition-colors"
+                class="w-8 h-8 rounded-full border border-forest/20 flex items-center justify-center text-[11px] font-semibold text-forest hover:bg-forest hover:text-cream transition-colors"
               >
                 {{ social.slice(0, 2).toUpperCase() }}
               </a>
@@ -105,7 +112,7 @@ function handleSubscribe() {
         </div>
 
         <p class="text-center text-xs font-light text-ink/65 pt-7">
-          &copy; 2026 potolife &middot; Inspired by Lively Root
+          {{ t('footer.copyright') }}
         </p>
       </div>
     </section>
@@ -125,7 +132,7 @@ function handleSubscribe() {
           class="w-72 rounded-2xl bg-cream border border-border-warm shadow-xl p-4 text-forest"
         >
           <div class="flex items-center justify-between mb-2">
-            <p class="font-display text-lg">Plant Expert Chat</p>
+            <p class="font-display text-lg">{{ t('footer.chatTitle') }}</p>
             <button
               type="button"
               aria-label="Close chat"
@@ -136,14 +143,14 @@ function handleSubscribe() {
             </button>
           </div>
           <p class="text-xs font-light text-forest/75 mb-3">
-            Need help picking a pet-safe or low-light plant? Our nursery team is here!
+            {{ t('footer.chatBody') }}
           </p>
           <button
             type="button"
             class="w-full rounded-full bg-olive hover:bg-forest text-white py-2 text-xs font-semibold transition-colors cursor-pointer"
             @click="shopStore.showToast('Connected with a potolife Plant Specialist!'); chatOpen = false"
           >
-            Start a Conversation
+            {{ t('footer.chatBtn') }}
           </button>
         </div>
       </Transition>

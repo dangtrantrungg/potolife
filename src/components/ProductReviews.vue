@@ -1,6 +1,9 @@
 <script setup>
 import { ref, computed } from 'vue'
+import { useI18n } from '@/composables/useI18n'
 import { pdpReviewSummary } from '@/data/catalogData'
+
+const { t } = useI18n()
 
 const activeFilter = ref('All Reviews')
 const query = ref('')
@@ -18,8 +21,8 @@ const filteredReviews = computed(() => {
 
 <template>
   <section id="pdp-reviews" class="mx-auto max-w-[1360px] px-4 sm:px-8 lg:px-10 py-14 border-t border-border-warm">
-    <h2 class="font-display font-normal text-3xl sm:text-[36px] text-forest mb-8">
-      Customer Reviews and Photos
+    <h2 class="font-display font-normal text-3xl sm:text-[38px] text-forest mb-8">
+      {{ t('pdp.reviewsLink') }}
     </h2>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-8">
@@ -29,7 +32,7 @@ const filteredReviews = computed(() => {
           <span class="font-display text-4xl text-forest">{{ pdpReviewSummary.average }}</span>
           <div>
             <div class="text-terracotta text-sm">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
-            <p class="text-xs text-forest/70">Based on {{ pdpReviewSummary.total }} reviews</p>
+            <p class="text-xs text-forest/70">{{ t('pdp.basedOn') }} {{ pdpReviewSummary.total }} {{ t('pdp.reviewsWord') }}</p>
           </div>
         </div>
 
@@ -67,13 +70,13 @@ const filteredReviews = computed(() => {
           <input
             v-model="query"
             type="search"
-            placeholder="Search reviews..."
+            :placeholder="t('pdp.searchReviews')"
             class="h-9 rounded-full bg-white border border-border-warm px-4 text-xs text-forest focus:outline-none focus:border-forest/40"
           />
         </div>
 
         <div v-if="!filteredReviews.length" class="rounded-xl bg-sand p-6 text-center text-sm text-forest/75">
-          No reviews match your search.
+          {{ t('pdp.noReviews') }}
         </div>
 
         <div v-else class="space-y-4">
@@ -88,11 +91,11 @@ const filteredReviews = computed(() => {
                   <span v-for="n in rev.rating" :key="n">&#9733;</span>
                 </span>
                 <span class="text-xs font-semibold">{{ rev.author }}</span>
-                <span v-if="rev.verified" class="rounded-full bg-sage px-2 py-0.5 text-[10px] font-semibold text-sage-text">
-                  Verified Buyer
+                <span v-if="rev.verified" class="rounded-full bg-sage px-2 py-0.5 text-[11px] font-semibold text-sage-text">
+                  {{ t('pdp.verifiedBuyer') }}
                 </span>
               </div>
-              <span class="text-[11px] text-forest/60">{{ rev.location }} &middot; {{ rev.date }}</span>
+              <span class="text-[12px] text-forest/60">{{ rev.location }} &middot; {{ rev.date }}</span>
             </div>
             <h3 class="text-sm font-semibold text-forest mb-1">{{ rev.title }}</h3>
             <p class="text-sm font-light text-forest/80 leading-relaxed">{{ rev.body }}</p>

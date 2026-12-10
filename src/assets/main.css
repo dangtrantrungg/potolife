@@ -95,6 +95,16 @@
   --font-display: 'SVN-Ivy Mode', Georgia, serif;
   --font-sans: 'SVN-Sofia Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-base: 1rem;
+  --text-lg: 1.1875rem;
+  --text-xl: 1.3125rem;
+  --text-2xl: 1.5625rem;
+  --text-3xl: 1.9375rem;
+  --text-4xl: 2.375rem;
+  --text-5xl: 3.125rem;
+
   --color-cream: #f6f5ee;
   --color-sand: #edebdd;
   --color-linen: #efece4;
@@ -185,6 +195,30 @@
   transform: translateY(0);
 }
 
+.page-transition-enter-active {
+  transition:
+    opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.page-transition-leave-active {
+  transition:
+    opacity 0.16s cubic-bezier(0.4, 0, 1, 1),
+    transform 0.16s cubic-bezier(0.4, 0, 1, 1);
+  will-change: opacity, transform;
+}
+
+.page-transition-enter-from {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.page-transition-leave-to {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-ken-burns,
   .animate-hotspot-ring,
@@ -197,5 +231,16 @@
     opacity: 1;
     transform: none;
     transition: none;
+  }
+
+  .page-transition-enter-active,
+  .page-transition-leave-active {
+    transition: none;
+  }
+
+  .page-transition-enter-from,
+  .page-transition-leave-to {
+    opacity: 1;
+    transform: none;
   }
 }

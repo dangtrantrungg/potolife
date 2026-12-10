@@ -1,7 +1,8 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useReveal } from '@/composables/useReveal'
+import { useI18n } from '@/composables/useI18n'
 import {
   trustItems,
   collectionCategories,
@@ -23,6 +24,23 @@ import PlantArt from '@/components/PlantArt.vue'
 
 const pageRef = ref(null)
 useReveal(pageRef)
+const { t } = useI18n()
+
+const localizedPersonalizedBanner = computed(() => ({
+  ...splitBanners.personalized,
+  eyebrow: t('home.splitPersonalizedEyebrow'),
+  title: t('home.splitPersonalizedTitle'),
+  body: t('home.splitPersonalizedBody'),
+  ctaLabel: t('home.splitPersonalizedCta'),
+}))
+
+const localizedSubBanner = computed(() => ({
+  ...splitBanners.subscription,
+  eyebrow: t('home.splitSubEyebrow'),
+  title: t('home.splitSubTitle'),
+  body: t('home.splitSubBody'),
+  ctaLabel: t('home.splitSubCta'),
+}))
 </script>
 
 <template>
@@ -33,7 +51,7 @@ useReveal(pageRef)
     <!-- Section 4: Trust / Value Proposition Bar -->
     <section class="bg-forest text-cream py-8 lg:py-10">
       <div class="mx-auto max-w-[1360px] px-4 sm:px-8 lg:px-10 grid grid-cols-2 lg:grid-cols-4 gap-6 text-center">
-        <div v-for="item in trustItems" :key="item.id" class="flex flex-col items-center gap-2.5">
+        <div v-for="(item, idx) in trustItems" :key="item.id" class="flex flex-col items-center gap-2.5">
           <svg class="w-7 h-7 text-sage" fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 24 24">
             <path
               v-if="item.icon === 'truck'"
@@ -60,18 +78,18 @@ useReveal(pageRef)
               d="M19 5c-6.5 0-12 3.5-12 11 0 1.2.2 2.2.5 3 6.5 0 11.5-4.5 11.5-14Zm0 0-9 9"
             />
           </svg>
-          <p class="text-xs sm:text-[13px] font-medium tracking-wide text-cream/95">{{ item.title }}</p>
+          <p class="text-xs sm:text-[14px] font-medium tracking-wide text-cream/95">{{ t('home.trust')[idx] }}</p>
         </div>
       </div>
     </section>
 
     <!-- Section 5: Shop By Collection -->
-    <CategoryRow title="Shop By Collection" :items="collectionCategories" />
+    <CategoryRow :title="t('home.shopByCollection')" :items="collectionCategories" />
 
     <!-- Section 6: Best Selling Plants -->
     <section id="best-sellers" class="reveal-section mx-auto max-w-[1360px] px-4 sm:px-8 lg:px-10 py-10 lg:py-[54px]">
-      <h2 class="font-display font-normal text-3xl sm:text-[36px] text-forest text-center mb-8 lg:mb-10">
-        Best Selling Plants
+      <h2 class="font-display font-normal text-3xl sm:text-[38px] text-forest text-center mb-8 lg:mb-10">
+        {{ t('home.bestSellingPlants') }}
       </h2>
       <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-[22px]">
         <ProductCard v-for="product in bestSellers" :key="product.id" :product="product" />
@@ -81,15 +99,15 @@ useReveal(pageRef)
           to="/collections/best-sellers"
           class="inline-block rounded-full border border-forest/35 px-8 py-2.5 text-xs sm:text-sm font-medium text-forest hover:bg-forest hover:text-cream transition-colors duration-300"
         >
-          View all
+          {{ t('home.viewAll') }}
         </RouterLink>
       </div>
     </section>
 
     <!-- Section 7: New Arrivals -->
     <section class="reveal-section mx-auto max-w-[1360px] px-4 sm:px-8 lg:px-10 py-10 lg:py-[54px]">
-      <h2 class="font-display font-normal text-3xl sm:text-[36px] text-forest text-center mb-8 lg:mb-10">
-        New Arrivals
+      <h2 class="font-display font-normal text-3xl sm:text-[38px] text-forest text-center mb-8 lg:mb-10">
+        {{ t('home.newArrivals') }}
       </h2>
       <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-[22px]">
         <ProductCard v-for="product in newArrivals" :key="product.id" :product="product" />
@@ -99,18 +117,18 @@ useReveal(pageRef)
           to="/collections/new-arrivals"
           class="inline-block rounded-full border border-forest/35 px-8 py-2.5 text-xs sm:text-sm font-medium text-forest hover:bg-forest hover:text-cream transition-colors duration-300"
         >
-          View all
+          {{ t('home.viewAll') }}
         </RouterLink>
       </div>
     </section>
 
     <!-- Section 8: Split Promotional Banner #1 — Personalized Gifts -->
-    <SplitBanner :banner="splitBanners.personalized" />
+    <SplitBanner :banner="localizedPersonalizedBanner" />
 
     <!-- Section 9: Personalized Plant Gifts -->
     <section id="personalized-gifts" class="reveal-section mx-auto max-w-[1360px] px-4 sm:px-8 lg:px-10 py-10 lg:py-[54px]">
-      <h2 class="font-display font-normal text-3xl sm:text-[36px] text-forest text-center mb-8 lg:mb-10">
-        Personalized Plant Gifts
+      <h2 class="font-display font-normal text-3xl sm:text-[38px] text-forest text-center mb-8 lg:mb-10">
+        {{ t('home.personalizedPlantGifts') }}
       </h2>
       <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-[22px]">
         <ProductCard v-for="product in personalizedGifts" :key="product.id" :product="product" />
@@ -120,16 +138,16 @@ useReveal(pageRef)
           to="/collections/plant-gifts"
           class="inline-block rounded-full border border-forest/35 px-8 py-2.5 text-xs sm:text-sm font-medium text-forest hover:bg-forest hover:text-cream transition-colors duration-300"
         >
-          View all
+          {{ t('home.viewAll') }}
         </RouterLink>
       </div>
     </section>
 
     <!-- Section 10: Split Promotional Banner #2 — Gift Plant Subscription -->
-    <SplitBanner :banner="splitBanners.subscription" />
+    <SplitBanner :banner="localizedSubBanner" />
 
     <!-- Section 11: Shop By Plant Type -->
-    <CategoryRow title="Shop By Plant Type" :items="plantTypeCategories" />
+    <CategoryRow :title="t('home.shopByPlantType')" :items="plantTypeCategories" />
 
     <!-- Section 12: Plant Quiz Banner — Find Your Perfect Plant -->
     <section id="plant-quiz" class="reveal-section mx-auto max-w-[1360px] px-4 sm:px-8 lg:px-10 py-10">
@@ -138,21 +156,21 @@ useReveal(pageRef)
           <PlantArt art="living-room" alt="Find your perfect indoor plant living room" />
         </div>
         <div class="relative z-10 w-full max-w-md rounded-2xl bg-cream/95 backdrop-blur-xs p-7 sm:p-9 shadow-md">
-          <span class="text-[11px] font-semibold tracking-[0.18em] uppercase text-forest/65 block mb-2">
-            PLANT FINDER QUIZ
+          <span class="text-[12px] font-semibold tracking-[0.18em] uppercase text-forest/65 block mb-2">
+            {{ t('home.quizEyebrow') }}
           </span>
-          <h2 class="font-display font-normal text-3xl sm:text-[34px] leading-tight text-forest mb-3">
-            Find Your Perfect Plant
+          <h2 class="font-display font-normal text-3xl sm:text-[36px] leading-tight text-forest mb-3">
+            {{ t('home.quizTitle') }}
           </h2>
           <p class="text-sm font-light text-forest/80 leading-relaxed mb-6">
-            Answer 4 quick questions about your light, pets, and watering style to get nursery-curated matches.
+            {{ t('home.quizBody') }}
           </p>
-          <a
-            href="#best-sellers"
+          <RouterLink
+            to="/plant-quiz"
             class="inline-block rounded-full bg-terracotta hover:bg-terracotta-dark text-cream px-8 py-3 text-xs sm:text-sm font-semibold tracking-wide transition-all duration-300 hover:-translate-y-0.5"
           >
-            Take the Quiz
-          </a>
+            {{ t('home.takeQuiz') }}
+          </RouterLink>
         </div>
       </div>
     </section>
@@ -160,7 +178,7 @@ useReveal(pageRef)
     <!-- Section 13: Press Strip — You've Probably Seen Us On -->
     <section class="reveal-section mx-auto max-w-[1360px] px-4 sm:px-8 lg:px-10 py-10 lg:py-14">
       <p class="text-xs font-semibold tracking-[0.18em] uppercase text-forest/65 text-center mb-7">
-        You&rsquo;ve Probably Seen Us On
+        {{ t('home.seenOn') }}
       </p>
       <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
         <div
@@ -181,20 +199,19 @@ useReveal(pageRef)
       <div class="mb-5">
         <PlantArt art="garden-club" alt="The Garden Club botanical illustration" />
       </div>
-      <span class="text-[11px] font-semibold tracking-[0.18em] uppercase text-forest/60 block mb-2">
-        LOYALTY REWARDS
+      <span class="text-[12px] font-semibold tracking-[0.18em] uppercase text-forest/60 block mb-2">
+        {{ t('home.loyaltyEyebrow') }}
       </span>
-      <h2 class="font-display font-normal text-3xl sm:text-[38px] text-forest mb-3">The Garden Club</h2>
-      <p class="text-[15px] font-light text-forest/80 leading-relaxed mb-7">
-        Earn roots on every order, unlock early seasonal drops, and swap points for exclusive ceramic planters and
-        plant care goodies.
+      <h2 class="font-display font-normal text-3xl sm:text-[40px] text-forest mb-3">{{ t('home.gardenClubTitle') }}</h2>
+      <p class="text-base font-light text-forest/80 leading-relaxed mb-7">
+        {{ t('home.gardenClubBody') }}
       </p>
-      <a
-        href="#garden-club"
+      <RouterLink
+        to="/account/login?mode=register"
         class="inline-block rounded-full bg-terracotta hover:bg-terracotta-dark text-cream px-8 py-3 text-xs sm:text-sm font-semibold tracking-wide transition-all duration-300 hover:-translate-y-0.5"
       >
-        Create my account
-      </a>
+        {{ t('home.createMyAccount') }}
+      </RouterLink>
       <hr class="mt-14 border-border-warm" />
     </section>
 
@@ -208,18 +225,18 @@ useReveal(pageRef)
           :class="card.bgClass"
         >
           <div class="max-w-xs">
-            <h3 class="font-display font-normal text-3xl sm:text-[34px] leading-tight mb-2">
-              {{ card.title }}
+            <h3 class="font-display font-normal text-3xl sm:text-[36px] leading-tight mb-2">
+              {{ card.id === 'indoor' ? t('home.indoorTitle') : t('home.patioTitle') }}
             </h3>
             <p class="text-sm font-light opacity-90 leading-relaxed mb-6">
-              {{ card.subtitle }}
+              {{ card.id === 'indoor' ? t('home.indoorSub') : t('home.patioSub') }}
             </p>
             <RouterLink
               :to="card.id === 'indoor' ? '/collections/indoor-plants' : '/collections/patio-plants'"
               class="inline-block rounded-full px-7 py-2.5 text-xs sm:text-sm font-semibold transition-all duration-300 hover:-translate-y-0.5"
               :class="card.btnClass"
             >
-              {{ card.ctaLabel }}
+              {{ card.id === 'indoor' ? t('home.shopIndoor') : t('home.shopPatio') }}
             </RouterLink>
           </div>
           <div class="w-32 h-32 sm:w-44 sm:h-44 rounded-full overflow-hidden shrink-0 ring-4 ring-white/15">

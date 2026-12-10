@@ -1,8 +1,11 @@
 <script setup>
 import { ref, computed } from 'vue'
+import { useI18n } from '@/composables/useI18n'
 import { inspireHotspots } from '@/data/homeData'
 import PlantArt from './PlantArt.vue'
 import ProductCard from './ProductCard.vue'
+
+const { t } = useI18n()
 
 const activeSpotId = ref(inspireHotspots[0].id)
 
@@ -14,9 +17,9 @@ const activeSpot = computed(
 <template>
   <section class="reveal-section mx-auto max-w-[1360px] px-4 sm:px-8 lg:px-10 py-12 lg:py-[60px]">
     <div class="text-center mb-10">
-      <h2 class="font-display font-normal text-3xl sm:text-[36px] text-forest mb-2">Get Inspired</h2>
+      <h2 class="font-display font-normal text-3xl sm:text-[38px] text-forest mb-2">{{ t('home.getInspired') }}</h2>
       <p class="text-sm font-light text-forest/75">
-        Click any hotspot in the room to preview the living plant featured in that corner.
+        {{ t('home.getInspiredSub') }}
       </p>
     </div>
 

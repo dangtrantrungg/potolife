@@ -1,6 +1,9 @@
 <script setup>
 import { RouterLink } from 'vue-router'
+import { useI18n } from '@/composables/useI18n'
 import PlantArt from './PlantArt.vue'
+
+const { t } = useI18n()
 
 defineProps({
   title: {
@@ -25,14 +28,14 @@ function collectionPath(id) {
 <template>
   <section class="reveal-section mx-auto max-w-[1360px] px-4 sm:px-8 lg:px-10 py-12 lg:py-[60px]">
     <div class="flex items-end justify-between mb-8 lg:mb-10">
-      <h2 class="font-display font-normal text-3xl sm:text-[36px] text-forest">
+      <h2 class="font-display font-normal text-3xl sm:text-[38px] text-forest">
         {{ title }}
       </h2>
       <RouterLink
         to="/collections/all-plants"
         class="text-xs sm:text-sm font-medium text-forest underline underline-offset-4 hover:text-terracotta-dark transition-colors"
       >
-        Shop All Plants &rarr;
+        {{ t('nav.shopAllPlants') }} &rarr;
       </RouterLink>
     </div>
 

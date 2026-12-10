@@ -18,17 +18,17 @@ defineProps({
         class="lg:col-span-5 flex flex-col items-start min-w-0"
         :class="banner.reverse ? 'lg:order-2' : 'lg:order-1'"
       >
-        <span class="text-[11px] font-semibold tracking-[0.18em] uppercase text-forest/65 mb-3">
+        <span class="text-[12px] font-semibold tracking-[0.18em] uppercase text-forest/65 mb-3">
           {{ banner.eyebrow }}
         </span>
-        <h2 class="font-display font-normal text-3xl sm:text-[40px] leading-[1.12] text-forest mb-4 break-words">
+        <h2 class="font-display font-normal text-3xl sm:text-[42px] leading-[1.12] text-forest mb-4 break-words">
           {{ banner.title }}
         </h2>
-        <p class="text-[15px] font-light text-forest/80 leading-relaxed mb-7 max-w-md">
+        <p class="text-base font-light text-forest/80 leading-relaxed mb-7 max-w-md">
           {{ banner.body }}
         </p>
         <RouterLink
-          to="/collections/plant-gifts"
+          :to="banner.ctaLabel.toLowerCase().includes('subscription') ? '/subscriptions' : '/collections/plant-gifts'"
           class="rounded-full bg-terracotta hover:bg-terracotta-dark text-cream px-8 py-3 text-xs sm:text-sm font-semibold tracking-wide transition-all duration-300 hover:-translate-y-0.5"
         >
           {{ banner.ctaLabel }}

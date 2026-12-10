@@ -2,7 +2,16 @@
 import { ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useShopStore } from '@/stores/shop'
+import { useI18n } from '@/composables/useI18n'
 import PlantArt from './PlantArt.vue'
+
+const { t } = useI18n()
+
+function translateStatusTag(tag) {
+  if (tag === 'Best Seller') return t('product.bestSeller')
+  if (tag === 'New this year!') return t('product.newYear')
+  return tag
+}
 
 const props = defineProps({
   product: {
@@ -75,25 +84,25 @@ function handleQuickAdd() {
       <div class="absolute bottom-2 left-2 flex flex-col items-start gap-1 pointer-events-none">
         <span
           v-if="product.saleTag"
-          class="rounded px-2 py-0.5 text-[10px] font-semibold tracking-wide bg-berry text-cream"
+          class="rounded px-2 py-0.5 text-[11px] font-semibold tracking-wide bg-berry text-cream"
         >
           {{ product.saleTag }}
         </span>
         <span
           v-if="product.statusTag"
-          class="rounded px-2 py-0.5 text-[10px] font-semibold tracking-wide bg-sage text-sage-text"
+          class="rounded px-2 py-0.5 text-[11px] font-semibold tracking-wide bg-sage text-sage-text"
         >
-          {{ product.statusTag }}
+          {{ translateStatusTag(product.statusTag) }}
         </span>
       </div>
 
       <!-- Subtle Quick-Add Reveal on Hover -->
       <button
         type="button"
-        class="absolute bottom-2 right-2 rounded-full bg-forest text-cream px-3 py-1 text-[11px] font-medium opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-250 cursor-pointer hover:bg-terracotta-dark"
+        class="absolute bottom-2 right-2 rounded-full bg-forest text-cream px-3 py-1 text-[12px] font-medium opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-250 cursor-pointer hover:bg-terracotta-dark"
         @click="handleQuickAdd"
       >
-        + Add
+        {{ t('product.add') }}
       </button>
     </div>
 
@@ -101,7 +110,7 @@ function handleQuickAdd() {
     <div class="flex flex-col flex-1 justify-between gap-2 px-0.5">
       <div>
         <RouterLink :to="`/products/${product.slug}`" class="block">
-          <h3 class="text-sm sm:text-[15px] font-medium text-forest leading-snug mb-1 group-hover:text-terracotta-dark transition-colors">
+          <h3 class="text-sm sm:text-base font-medium text-forest leading-snug mb-1 group-hover:text-terracotta-dark transition-colors">
             {{ product.name }}
           </h3>
         </RouterLink>
@@ -109,7 +118,7 @@ function handleQuickAdd() {
           {{ product.description }}
         </p>
         <div class="flex items-baseline gap-2 text-xs">
-          <span class="font-semibold text-forest">from ${{ product.price.toFixed(2) }}</span>
+          <span class="font-semibold text-forest">{{ t('product.from') }} ${{ product.price.toFixed(2) }}</span>
           <span v-if="product.compareAt" class="text-forest/45 line-through">
             ${{ product.compareAt.toFixed(2) }}
           </span>
@@ -122,14 +131,14 @@ function handleQuickAdd() {
           <div class="flex items-center text-terracotta text-xs" aria-label="Rated 5 out of 5">
             <span v-for="n in 5" :key="n">&#9733;</span>
           </div>
-          <span class="text-[11px] text-forest/65">({{ product.reviews }})</span>
+          <span class="text-[12px] text-forest/65">({{ product.reviews }})</span>
         </div>
 
         <!-- Pet Friendly & Personalizable Indicators -->
         <div class="flex flex-wrap items-center gap-1.5 min-h-[24px]">
           <span
             v-if="product.petFriendly"
-            class="inline-flex items-center gap-1 text-[11px] font-medium text-sage-text"
+            class="inline-flex items-center gap-1 text-[12px] font-medium text-sage-text"
           >
             <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
               <circle cx="7" cy="9" r="2" />
@@ -137,14 +146,14 @@ function handleQuickAdd() {
               <circle cx="17" cy="9" r="2" />
               <path d="M12 12c-3 0-5.5 2.4-5.5 5 0 1.4 1.1 2.2 2.5 2.2h6c1.4 0 2.5-.8 2.5-2.2 0-2.6-2.5-5-5.5-5Z" />
             </svg>
-            Pet Friendly
+            {{ t('product.petFriendly') }}
           </span>
 
           <span
             v-if="product.personalizable"
-            class="inline-flex items-center gap-1 rounded-full border border-forest/25 px-2.5 py-0.5 text-[10px] font-medium text-forest"
+            class="inline-flex items-center gap-1 rounded-full border border-forest/25 px-2.5 py-0.5 text-[11px] font-medium text-forest"
           >
-            &#9998; Personalizable
+            &#9998; {{ t('product.personalizable') }}
           </span>
         </div>
       </div>

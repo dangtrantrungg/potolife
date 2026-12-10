@@ -3,12 +3,14 @@ import { RouterLink } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { useShopStore } from '@/stores/shop'
 import { useCatalogStore } from '@/stores/catalog'
-import { cartUpsells, cartPolicy } from '@/data/cartData'
+import { useI18n } from '@/composables/useI18n'
+import { cartUpsells } from '@/data/cartData'
 import PlantArt from '@/components/PlantArt.vue'
 import ProductCard from '@/components/ProductCard.vue'
 
 const shopStore = useShopStore()
 const catalogStore = useCatalogStore()
+const { t } = useI18n()
 const {
   cartItems,
   preDiscountSubtotal,
@@ -25,21 +27,21 @@ const { recentlyViewedProducts } = storeToRefs(catalogStore)
   <main class="bg-cream text-forest min-h-screen py-12">
     <div class="mx-auto max-w-[1360px] px-4 sm:px-8 lg:px-10">
       <div class="flex items-baseline justify-between mb-8">
-        <h1 class="font-display font-normal text-4xl">Your Cart</h1>
+        <h1 class="font-display font-normal text-4xl">{{ t('cart.yourCart') }}</h1>
         <RouterLink to="/collections/all-plants" class="text-sm underline underline-offset-4 hover:text-terracotta-dark">
-          Continue shopping
+          {{ t('cart.continueShopping') }}
         </RouterLink>
       </div>
 
       <!-- Empty State -->
       <div v-if="!cartItems.length" class="rounded-2xl bg-sand p-12 text-center space-y-4">
-        <p class="font-display text-3xl">Your cart is currently empty</p>
-        <p class="text-sm font-light text-forest/75">Browse our nursery collection to bring life to your space.</p>
+        <p class="font-display text-3xl">{{ t('cart.emptyTitle') }}</p>
+        <p class="text-sm font-light text-forest/75">{{ t('cart.emptySub') }}</p>
         <RouterLink
           to="/collections/all-plants"
           class="inline-block rounded-full bg-terracotta hover:bg-terracotta-dark text-cream px-8 py-3 text-xs sm:text-sm font-semibold transition-colors"
         >
-          Shop All Plants
+          {{ t('cart.shopAll') }}
         </RouterLink>
       </div>
 
@@ -70,7 +72,7 @@ const { recentlyViewedProducts } = storeToRefs(catalogStore)
                     class="mt-2 text-xs text-forest/60 hover:text-berry underline cursor-pointer"
                     @click="shopStore.removeFromCart(item.lineKey)"
                   >
-                    Remove
+                    {{ t('cart.remove') }}
                   </button>
                 </div>
 
@@ -106,7 +108,7 @@ const { recentlyViewedProducts } = storeToRefs(catalogStore)
 
           <!-- Goes Great With Upsells -->
           <div>
-            <h2 class="font-display text-2xl mb-4">Goes great with</h2>
+            <h2 class="font-display text-2xl mb-4">{{ t('cart.goesGreatWith') }}</h2>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div
                 v-for="up in cartUpsells"
@@ -125,7 +127,7 @@ const { recentlyViewedProducts } = storeToRefs(catalogStore)
                   class="rounded-full bg-forest text-cream px-3 py-1 text-xs font-semibold hover:bg-terracotta-dark cursor-pointer"
                   @click="shopStore.addToCart(up, { size: 'One Size', potStyle: up.category, potColor: 'Standard', price: up.price })"
                 >
-                  + Add
+                  {{ t('product.add') }}
                 </button>
               </div>
             </div>
@@ -136,8 +138,8 @@ const { recentlyViewedProducts } = storeToRefs(catalogStore)
         <aside class="lg:col-span-4 rounded-2xl bg-sand p-6 space-y-5 border border-border-warm">
           <label class="flex items-center justify-between gap-3 cursor-pointer pb-4 border-b border-border-warm">
             <div>
-              <p class="text-sm font-semibold">{{ cartPolicy.christmasDelivery.title }}</p>
-              <p class="text-xs text-forest/70">{{ cartPolicy.christmasDelivery.subtitle }}</p>
+              <p class="text-sm font-semibold">{{ t('cart.christmasTitle') }}</p>
+              <p class="text-xs text-forest/70">{{ t('cart.christmasSub') }}</p>
             </div>
             <input v-model="christmasDelivery" type="checkbox" class="h-4 w-4 accent-forest cursor-pointer" />
           </label>
@@ -148,25 +150,25 @@ const { recentlyViewedProducts } = storeToRefs(catalogStore)
               class="text-xs font-medium underline underline-offset-4 hover:text-terracotta-dark cursor-pointer"
               @click="giftOptionsOpen = !giftOptionsOpen"
             >
-              {{ giftOptionsOpen ? 'Hide gift options' : 'Add gift options.' }}
+              {{ giftOptionsOpen ? t('cart.hideGift') : t('cart.addGift') }}
             </button>
             <div v-if="giftOptionsOpen" class="mt-3 space-y-2.5">
               <input
                 v-model="giftNote.to"
                 type="text"
-                placeholder="To:"
+                :placeholder="t('cart.giftToPlaceholder')"
                 class="w-full rounded-lg bg-white border border-border-warm px-3 py-2 text-xs"
               />
               <input
                 v-model="giftNote.from"
                 type="text"
-                placeholder="From:"
+                :placeholder="t('cart.giftFromPlaceholder')"
                 class="w-full rounded-lg bg-white border border-border-warm px-3 py-2 text-xs"
               />
               <textarea
                 v-model="giftNote.message"
                 rows="3"
-                placeholder="Your gift message..."
+                :placeholder="t('cart.giftMessagePlaceholder')"
                 class="w-full rounded-lg bg-white border border-border-warm px-3 py-2 text-xs"
               />
             </div>
@@ -174,7 +176,7 @@ const { recentlyViewedProducts } = storeToRefs(catalogStore)
 
           <div class="pt-3 border-t border-border-warm space-y-2">
             <div class="flex items-baseline justify-between">
-              <span class="text-sm font-medium">Subtotal</span>
+              <span class="text-sm font-medium">{{ t('cart.subtotal') }}</span>
               <div>
                 <span v-if="totalSavings > 0" class="text-xs line-through text-forest/45 mr-2">
                   ${{ preDiscountSubtotal.toFixed(2) }}
@@ -182,28 +184,27 @@ const { recentlyViewedProducts } = storeToRefs(catalogStore)
                 <span class="text-xl font-semibold">${{ subtotal.toFixed(2) }}</span>
               </div>
             </div>
-            <p class="text-xs text-forest/65">{{ cartPolicy.taxShippingNotice }}</p>
+            <p class="text-xs text-forest/65">{{ t('cart.taxShipping') }}</p>
           </div>
 
-          <button
-            type="button"
-            class="w-full rounded-full bg-terracotta hover:bg-terracotta-dark text-cream py-3 text-sm font-semibold transition-colors cursor-pointer"
-            @click="shopStore.showToast('Checkout flow is mocked for preview only')"
+          <RouterLink
+            to="/checkout"
+            class="block w-full rounded-full bg-terracotta hover:bg-terracotta-dark text-cream py-3 text-center text-sm font-semibold transition-colors"
           >
-            Check out
-          </button>
+            {{ t('cart.checkout') }}
+          </RouterLink>
           <RouterLink
             to="/collections/all-plants"
             class="block text-center text-xs font-medium underline underline-offset-4 hover:text-terracotta-dark"
           >
-            Continue shopping
+            {{ t('cart.continueShopping') }}
           </RouterLink>
         </aside>
       </div>
 
       <!-- Recently Viewed -->
       <section class="mt-16 pt-12 border-t border-border-warm">
-        <h2 class="font-display text-3xl mb-8">Recently viewed</h2>
+        <h2 class="font-display text-3xl mb-8">{{ t('pdp.recentlyViewed') }}</h2>
         <div class="grid grid-cols-2 md:grid-cols-4 gap-5">
           <ProductCard v-for="rel in recentlyViewedProducts.slice(0, 4)" :key="rel.id" :product="rel" />
         </div>

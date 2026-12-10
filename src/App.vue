@@ -1,24 +1,53 @@
 <script setup>
-import { RouterView } from 'vue-router'
+import { ref, onUnmounted } from 'vue'
+import { RouterView, useRoute, useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { useShopStore } from '@/stores/shop'
+import { notifyPageEnter } from '@/utils/pageTransition'
 import SiteHeader from '@/components/SiteHeader.vue'
 import SiteFooter from '@/components/SiteFooter.vue'
 import CartDrawer from '@/components/CartDrawer.vue'
 
+const route = useRoute()
+const router = useRouter()
 const shopStore = useShopStore()
 const { toastMessage } = storeToRefs(shopStore)
+
+const hideChrome = ref(Boolean(route.meta.hideLayout))
+
+const removeAfterEach = router.afterEach((to, from) => {
+  if (!from.matched.length || to.path === from.path) {
+    hideChrome.value = Boolean(to.meta.hideLayout)
+  }
+})
+
+onUnmounted(() => {
+  removeAfterEach()
+})
+
+function handleBeforeEnter() {
+  hideChrome.value = Boolean(route.meta.hideLayout)
+}
 </script>
 
 <template>
   <div class="min-h-screen flex flex-col bg-cream text-forest font-sans">
-    <SiteHeader />
+    <SiteHeader v-if="!hideChrome" />
 
     <div class="flex-1">
-      <RouterView />
+      <RouterView v-slot="{ Component, route: currentRoute }">
+        <Transition
+          name="page-transition"
+          mode="out-in"
+          @before-enter="handleBeforeEnter"
+          @enter="notifyPageEnter"
+        >
+          <component :is="Component" :key="currentRoute.path" />
+        </Transition>
+      </RouterView>
     </div>
 
-    <SiteFooter />
+    <SiteFooter v-if="!hideChrome" />
     <CartDrawer />
 
     <!-- Subtle Action Toast -->

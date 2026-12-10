@@ -4,8 +4,8 @@ import { useRoute, RouterLink } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { useCatalogStore } from '@/stores/catalog'
 import { useShopStore } from '@/stores/shop'
+import { useI18n } from '@/composables/useI18n'
 import { potStyles } from '@/data/catalogData'
-import { cartPolicy } from '@/data/cartData'
 import PlantArt from '@/components/PlantArt.vue'
 import ProductCard from '@/components/ProductCard.vue'
 import SizeChartModal from '@/components/SizeChartModal.vue'
@@ -14,6 +14,7 @@ import ProductReviews from '@/components/ProductReviews.vue'
 const route = useRoute()
 const catalogStore = useCatalogStore()
 const shopStore = useShopStore()
+const { t } = useI18n()
 const { recentlyViewedProducts } = storeToRefs(catalogStore)
 
 const activeSlideIdx = ref(0)
@@ -93,9 +94,9 @@ watch(
   <main class="bg-cream text-forest min-h-screen">
     <!-- Breadcrumb -->
     <nav class="mx-auto max-w-[1360px] px-4 sm:px-8 lg:px-10 pt-6 pb-3 text-xs text-forest/65 flex items-center gap-2">
-      <RouterLink to="/" class="hover:text-forest">Home</RouterLink>
+      <RouterLink to="/" class="hover:text-forest">{{ t('pdp.home') }}</RouterLink>
       <span>&rsaquo;</span>
-      <RouterLink to="/collections/all-plants" class="hover:text-forest">All Plants</RouterLink>
+      <RouterLink to="/collections/all-plants" class="hover:text-forest">{{ t('pdp.allPlants') }}</RouterLink>
       <span>&rsaquo;</span>
       <span class="text-forest font-medium">{{ product.name }}</span>
     </nav>
@@ -148,7 +149,7 @@ watch(
             &rsaquo;
           </button>
 
-          <span class="absolute bottom-3 left-3 rounded-full bg-cream/90 px-3 py-1 text-[11px] font-medium">
+          <span class="absolute bottom-3 left-3 rounded-full bg-cream/90 px-3 py-1 text-[12px] font-medium">
             {{ product.gallery[activeSlideIdx].label }}
           </span>
         </div>
@@ -158,7 +159,7 @@ watch(
       <div class="lg:col-span-5 space-y-5">
         <div>
           <div class="flex items-start justify-between gap-4">
-            <h1 class="font-display font-normal text-3xl sm:text-[38px] leading-tight text-forest">
+            <h1 class="font-display font-normal text-3xl sm:text-[40px] leading-tight text-forest">
               {{ product.name }}
             </h1>
             <button
@@ -184,7 +185,7 @@ watch(
           </div>
 
           <p class="font-display italic text-base text-forest/70 mt-0.5">{{ product.botanicalName }}</p>
-          <p v-if="product.aka" class="text-xs text-forest/60 mt-1">Also known as: {{ product.aka }}</p>
+          <p v-if="product.aka" class="text-xs text-forest/60 mt-1">{{ t('pdp.aka') }}: {{ product.aka }}</p>
 
           <div class="flex flex-wrap items-center gap-3 mt-4">
             <span v-if="product.saleTag" class="rounded px-2.5 py-0.5 text-xs font-semibold bg-berry text-cream">
@@ -196,25 +197,25 @@ watch(
             <span class="text-2xl font-semibold text-forest">${{ unitPrice.toFixed(2) }}</span>
             <a href="#pdp-reviews" class="ml-auto flex items-center gap-1 text-xs hover:underline">
               <span class="text-terracotta">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
-              <span>({{ product.reviews }} reviews)</span>
+              <span>({{ product.reviews }} {{ t('pdp.reviewsWord') }})</span>
             </a>
           </div>
         </div>
 
         <p class="rounded-xl bg-sage/45 px-4 py-2.5 text-xs font-medium text-sage-text">
-          Gift shopping? Choose Christmas delivery in cart!
+          {{ t('pdp.holidayCallout') }}
         </p>
 
         <!-- Size Selector -->
         <div>
           <div class="flex items-center justify-between text-xs mb-2">
-            <span><strong>Size:</strong> {{ selectedSizeObj.name }} ({{ selectedSizeObj.potDiameter }} pot &middot; {{ selectedSizeObj.height }})</span>
+            <span><strong>{{ t('pdp.sizeLabel') }}:</strong> {{ selectedSizeObj.name }} ({{ selectedSizeObj.potDiameter }} {{ t('pdp.pot') }} &middot; {{ selectedSizeObj.height }})</span>
             <button
               type="button"
               class="underline text-forest/75 hover:text-forest cursor-pointer"
               @click="sizeChartOpen = true"
             >
-              Size chart
+              {{ t('pdp.sizeChart') }}
             </button>
           </div>
           <div class="flex items-center gap-2.5">
@@ -238,7 +239,7 @@ watch(
 
         <!-- Pot Style Selector -->
         <div>
-          <p class="text-xs mb-2"><strong>Pot Style:</strong> {{ selectedPotObj.label }}</p>
+          <p class="text-xs mb-2"><strong>{{ t('pdp.potStyle') }}:</strong> {{ selectedPotObj.label }}</p>
           <div class="grid grid-cols-3 gap-2">
             <button
               v-for="pot in availablePotStyles"
@@ -256,7 +257,7 @@ watch(
               <span>{{ pot.label }}</span>
               <span
                 v-if="pot.badge"
-                class="absolute -top-2 right-2 rounded-full bg-berry px-1.5 py-0.5 text-[9px] font-semibold text-cream"
+                class="absolute -top-2 right-2 rounded-full bg-berry px-1.5 py-0.5 text-[11px] font-semibold text-cream"
               >
                 {{ pot.badge }}
               </span>
@@ -266,7 +267,7 @@ watch(
 
         <!-- Pot Color Swatches -->
         <div>
-          <p class="text-xs mb-2"><strong>Pot Color:</strong> {{ selectedColorName }}</p>
+          <p class="text-xs mb-2"><strong>{{ t('pdp.potColor') }}:</strong> {{ selectedColorName }}</p>
           <div class="flex items-center gap-3">
             <button
               v-for="col in selectedPotObj.colors"
@@ -288,11 +289,11 @@ watch(
             class="w-full rounded-full bg-terracotta hover:bg-terracotta-dark text-cream py-3.5 text-sm font-semibold tracking-wide transition-all duration-300 hover:-translate-y-0.5 cursor-pointer shadow-xs"
             @click="handleAddToCart"
           >
-            Add to cart &mdash; ${{ unitPrice.toFixed(2) }}
+            {{ t('pdp.addToCart') }} &mdash; ${{ unitPrice.toFixed(2) }}
           </button>
           <div class="text-xs text-forest/70 space-y-1 text-center">
-            <p>Gift options available in the cart &middot; {{ cartPolicy.guaranteeNotice }}</p>
-            <p>{{ cartPolicy.limitNotice }}</p>
+            <p>{{ t('pdp.giftInCart') }} &middot; {{ t('pdp.guarantee') }}</p>
+            <p>{{ t('pdp.limitNotice') }}</p>
           </div>
         </div>
 
@@ -303,14 +304,14 @@ watch(
             class="w-full flex items-center justify-between text-xs font-semibold uppercase tracking-wider cursor-pointer"
             @click="descOpen = !descOpen"
           >
-            <span>Description</span>
+            <span>{{ t('pdp.description') }}</span>
             <span>{{ descOpen ? '−' : '+' }}</span>
           </button>
           <p v-if="descOpen" class="text-sm font-light text-forest/80 leading-relaxed">{{ product.description }}</p>
           <div class="flex flex-wrap gap-4 text-xs font-medium underline underline-offset-4 pt-1">
-            <a href="#pdp-care" class="hover:text-terracotta-dark">Care Guide</a>
-            <a href="#pdp-related" class="hover:text-terracotta-dark">Plants You May Also Like</a>
-            <a href="#pdp-reviews" class="hover:text-terracotta-dark">Customer Reviews and Photos</a>
+            <a href="#pdp-care" class="hover:text-terracotta-dark">{{ t('pdp.careGuide') }}</a>
+            <a href="#pdp-related" class="hover:text-terracotta-dark">{{ t('pdp.relatedLink') }}</a>
+            <a href="#pdp-reviews" class="hover:text-terracotta-dark">{{ t('pdp.reviewsLink') }}</a>
           </div>
         </div>
       </div>
@@ -320,9 +321,9 @@ watch(
     <section id="pdp-care" class="bg-sand/65 py-14 mt-8 border-t border-border-warm">
       <div class="mx-auto max-w-[1360px] px-4 sm:px-8 lg:px-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
         <div class="lg:col-span-4 space-y-4">
-          <h2 class="font-display font-normal text-3xl sm:text-[36px] text-forest">Care Guide</h2>
+          <h2 class="font-display font-normal text-3xl sm:text-[38px] text-forest">{{ t('pdp.careGuide') }}</h2>
           <p class="text-sm font-light text-forest/75">
-            Tailored guidance to help your {{ product.name }} thrive indoors year-round.
+            {{ t('pdp.careGuideSub') }}
           </p>
           <div class="rounded-2xl overflow-hidden aspect-square max-w-xs bg-cream">
             <PlantArt :art="product.art" :alt="product.name" />
@@ -352,7 +353,7 @@ watch(
 
     <!-- Recently Viewed -->
     <section id="pdp-related" class="mx-auto max-w-[1360px] px-4 sm:px-8 lg:px-10 py-14">
-      <h2 class="font-display font-normal text-3xl text-forest mb-8">Recently Viewed</h2>
+      <h2 class="font-display font-normal text-3xl text-forest mb-8">{{ t('pdp.recentlyViewed') }}</h2>
       <div class="grid grid-cols-2 md:grid-cols-4 gap-5">
         <ProductCard v-for="rel in recentlyViewedProducts.slice(0, 4)" :key="rel.id" :product="rel" />
       </div>

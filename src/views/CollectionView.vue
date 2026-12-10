@@ -3,6 +3,7 @@ import { ref, computed, watch } from 'vue'
 import { useRoute, useRouter, RouterLink } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { useCatalogStore } from '@/stores/catalog'
+import { useI18n } from '@/composables/useI18n'
 import { plpViewModes } from '@/data/catalogData'
 import PlantArt from '@/components/PlantArt.vue'
 import ProductCard from '@/components/ProductCard.vue'
@@ -10,6 +11,7 @@ import ProductCard from '@/components/ProductCard.vue'
 const route = useRoute()
 const router = useRouter()
 const catalogStore = useCatalogStore()
+const { t } = useI18n()
 const {
   collections,
   filterGroups,
@@ -73,11 +75,15 @@ watch(
         <PlantArt :art="activeCollection.art" :alt="activeCollection.title" />
       </div>
       <div class="relative z-10 max-w-2xl text-cream">
-        <span class="text-[11px] font-semibold tracking-[0.18em] uppercase text-cream/80 block mb-2">
-          POTOLIFE NURSERY CATALOG
+        <span class="text-[12px] font-semibold tracking-[0.18em] uppercase text-cream/80 block mb-2">
+          {{ t('catalog.eyebrow') }}
         </span>
-        <h1 class="font-display font-normal text-4xl sm:text-5xl mb-2">{{ activeCollection.title }}</h1>
-        <p class="text-sm sm:text-base font-light text-cream/85">{{ activeCollection.subtitle }}</p>
+        <h1 class="font-display font-normal text-4xl sm:text-5xl mb-2">
+          {{ t(`catalog.collections.${activeCollection.slug}.title`) }}
+        </h1>
+        <p class="text-sm sm:text-base font-light text-cream/85">
+          {{ t(`catalog.collections.${activeCollection.slug}.subtitle`) }}
+        </p>
       </div>
     </section>
 
@@ -89,7 +95,7 @@ watch(
           <!-- Shop by Collection (All 8 Collections) -->
           <div class="pb-5 border-b border-border-warm">
             <h2 class="text-xs font-semibold uppercase tracking-[0.16em] text-forest/65 mb-3">
-              Shop by Collection
+              {{ t('catalog.shopByCollection') }}
             </h2>
             <ul class="space-y-1.5">
               <li v-for="col in collections" :key="col.slug">
@@ -102,7 +108,7 @@ watch(
                       : 'text-forest/80 hover:text-forest'
                   "
                 >
-                  <span>{{ col.title }}</span>
+                  <span>{{ t(`catalog.collections.${col.slug}.title`) }}</span>
                   <span class="text-xs text-forest/45">({{ collectionCounts[col.slug] }})</span>
                 </RouterLink>
               </li>
@@ -112,20 +118,20 @@ watch(
           <!-- Active Filter Chips -->
           <div v-if="activeFilterChips.length || searchFilter" class="space-y-2 pb-4 border-b border-border-warm">
             <div class="flex items-center justify-between text-xs">
-              <span class="font-semibold">Active Filters</span>
+              <span class="font-semibold">{{ t('catalog.activeFilters') }}</span>
               <button
                 type="button"
                 class="underline text-berry hover:text-berry-nav cursor-pointer"
                 @click="clearAllAndQuery"
               >
-                Clear all
+                {{ t('catalog.clearAll') }}
               </button>
             </div>
             <div class="flex flex-wrap gap-1.5">
               <button
                 v-if="searchFilter"
                 type="button"
-                class="inline-flex items-center gap-1 rounded-full bg-forest text-cream px-2.5 py-1 text-[11px] font-medium cursor-pointer"
+                class="inline-flex items-center gap-1 rounded-full bg-forest text-cream px-2.5 py-1 text-[12px] font-medium cursor-pointer"
                 @click="clearAllAndQuery"
               >
                 <span>Search: &ldquo;{{ searchFilter }}&rdquo;</span>
@@ -135,7 +141,7 @@ watch(
                 v-for="chip in activeFilterChips"
                 :key="`${chip.key}-${chip.value}`"
                 type="button"
-                class="inline-flex items-center gap-1 rounded-full bg-sand border border-border-warm px-2.5 py-1 text-[11px] font-medium hover:bg-forest hover:text-cream transition-colors cursor-pointer"
+                class="inline-flex items-center gap-1 rounded-full bg-sand border border-border-warm px-2.5 py-1 text-[12px] font-medium hover:bg-forest hover:text-cream transition-colors cursor-pointer"
                 @click="catalogStore.toggleFilter(chip.key, chip.value)"
               >
                 <span>{{ chip.value }}</span>
@@ -152,7 +158,7 @@ watch(
                 class="w-full flex items-center justify-between text-left text-xs font-semibold uppercase tracking-[0.12em] text-forest cursor-pointer"
                 @click="toggleGroup(group.key)"
               >
-                <span>{{ group.label }}</span>
+                <span>{{ t(`catalog.groups.${group.key}`) }}</span>
                 <span class="text-base leading-none">{{ openGroups.includes(group.key) ? '−' : '+' }}</span>
               </button>
 
@@ -188,9 +194,11 @@ watch(
                 class="lg:hidden rounded-full border border-forest/30 px-4 py-1.5 text-xs font-medium cursor-pointer"
                 @click="mobileFiltersOpen = !mobileFiltersOpen"
               >
-                {{ mobileFiltersOpen ? 'Hide Filters' : 'Filters' }}
+                {{ mobileFiltersOpen ? t('catalog.hideFilters') : t('catalog.filters') }}
               </button>
-              <p class="text-sm font-medium text-forest/80">{{ sortedProducts.length }} products</p>
+              <p class="text-sm font-medium text-forest/80">
+                {{ sortedProducts.length }} {{ t('catalog.productsCount') }}
+              </p>
             </div>
 
             <div class="flex items-center gap-3">
@@ -200,7 +208,7 @@ watch(
                 class="h-9 rounded-full bg-white border border-border-warm px-4 text-xs font-medium text-forest focus:outline-none focus:border-forest/40 cursor-pointer"
               >
                 <option v-for="opt in sortOptions" :key="opt.value" :value="opt.value">
-                  {{ opt.label }}
+                  {{ t(`catalog.sort.${opt.value}`) }}
                 </option>
               </select>
 
@@ -209,11 +217,11 @@ watch(
                   v-for="mode in plpViewModes"
                   :key="mode.id"
                   type="button"
-                  class="rounded-full px-3 py-1 text-[11px] font-medium transition-colors cursor-pointer"
+                  class="rounded-full px-3 py-1 text-[12px] font-medium transition-colors cursor-pointer"
                   :class="viewMode === mode.id ? 'bg-forest text-cream' : 'text-forest/70 hover:text-forest'"
                   @click="viewMode = mode.id"
                 >
-                  {{ mode.label }}
+                  {{ t(`catalog.viewModes.${mode.id}`) }}
                 </button>
               </div>
             </div>
@@ -239,16 +247,16 @@ watch(
 
           <!-- Empty State -->
           <div v-if="!visibleProducts.length" class="rounded-2xl bg-sand p-12 text-center space-y-3">
-            <p class="font-display text-2xl">No plants match those filters</p>
+            <p class="font-display text-2xl">{{ t('catalog.noMatchTitle') }}</p>
             <p class="text-sm font-light text-forest/75">
-              Try clearing one or more filters to browse all {{ collectionCounts['all-plants'] }} plants.
+              {{ t('catalog.noMatchBody') }} {{ collectionCounts['all-plants'] }} {{ t('catalog.plantsWord') }}.
             </p>
             <button
               type="button"
               class="rounded-full bg-terracotta hover:bg-terracotta-dark text-cream px-7 py-2.5 text-xs font-semibold cursor-pointer transition-colors"
               @click="clearAllAndQuery"
             >
-              Clear all filters
+              {{ t('catalog.clearAllFilters') }}
             </button>
           </div>
 
@@ -265,7 +273,7 @@ watch(
           <!-- Pagination / Show More -->
           <div v-if="visibleProducts.length" class="mt-10 text-center space-y-3">
             <p class="text-xs text-forest/65">
-              Showing {{ visibleProducts.length }} of {{ sortedProducts.length }} products
+              {{ t('catalog.showing') }} {{ visibleProducts.length }} {{ t('catalog.of') }} {{ sortedProducts.length }} {{ t('catalog.productsCount') }}
             </p>
             <div v-if="hasMore" class="flex items-center justify-center gap-3">
               <button
@@ -273,14 +281,14 @@ watch(
                 class="rounded-full border border-forest/35 px-8 py-2.5 text-xs sm:text-sm font-medium text-forest hover:bg-forest hover:text-cream transition-colors cursor-pointer"
                 @click="catalogStore.showMore()"
               >
-                Show more ({{ sortedProducts.length - visibleProducts.length }} remaining)
+                {{ t('catalog.showMore') }} ({{ sortedProducts.length - visibleProducts.length }} {{ t('catalog.remaining') }})
               </button>
               <button
                 type="button"
                 class="rounded-full bg-sand hover:bg-forest hover:text-cream px-6 py-2.5 text-xs sm:text-sm font-medium text-forest transition-colors cursor-pointer"
                 @click="catalogStore.showAll()"
               >
-                View all {{ sortedProducts.length }}
+                {{ t('catalog.viewAllCount') }} {{ sortedProducts.length }}
               </button>
             </div>
           </div>
