@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { useCatalogStore } from '@/stores/catalog'
@@ -20,6 +20,25 @@ const {
 } = storeToRefs(catalogStore)
 
 const openGroups = ref(['plantSize', 'petFriendly'])
+
+watch(
+  selectedFilters,
+  (filters) => {
+    for (const [key, vals] of Object.entries(filters || {})) {
+      if (vals?.length && !openGroups.value.includes(key)) {
+        openGroups.value.push(key)
+      }
+    }
+  },
+  { immediate: true, deep: true },
+)
+
+function isOptionDisabled(groupKey, opt) {
+  return (
+    facetCounts.value[groupKey]?.[opt] === 0 &&
+    !selectedFilters.value[groupKey]?.includes(opt)
+  )
+}
 
 function toggleGroup(key) {
   const idx = openGroups.value.indexOf(key)
@@ -84,6 +103,27 @@ function activeCountForGroup(key) {
         >
           {{ t('catalog.clearAll') }}
         </button>
+      </div>
+
+      <!-- In-Collection Keyword Search -->
+      <div class="relative mb-4">
+        <input
+          v-model="searchFilter"
+          type="search"
+          :placeholder="t('catalog.searchInCollection')"
+          :aria-label="t('catalog.searchInCollection')"
+          class="w-full h-9 rounded-full bg-white border border-border-warm pl-3.5 pr-8 text-xs text-forest placeholder:text-forest/45 focus:outline-none focus:border-forest/45 transition-colors"
+        />
+        <svg
+          class="w-3.5 h-3.5 text-forest/50 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          viewBox="0 0 24 24"
+        >
+          <circle cx="11" cy="11" r="7" />
+          <path stroke-linecap="round" d="m20 20-3.5-3.5" />
+        </svg>
       </div>
 
       <!-- Active Terracotta Filter Chips (shown only when filters/search are active) -->
@@ -204,8 +244,9 @@ function activeCountForGroup(key) {
               >
                 <li v-for="opt in group.options" :key="opt">
                   <label
-                    class="group/opt flex items-center gap-2.5 text-[15px] sm:text-[16px] leading-[1.45] cursor-pointer select-none transition-colors"
+                    class="group/opt flex items-center gap-2.5 text-[15px] sm:text-[16px] leading-[1.45] select-none transition-colors"
                     :class="[
+                      isOptionDisabled(group.key, opt) ? 'cursor-not-allowed' : 'cursor-pointer',
                       selectedFilters[group.key].includes(opt)
                         ? 'font-medium text-forest'
                         : facetCounts[group.key][opt] === 0
@@ -216,6 +257,7 @@ function activeCountForGroup(key) {
                     <input
                       type="checkbox"
                       :checked="selectedFilters[group.key].includes(opt)"
+                      :disabled="isOptionDisabled(group.key, opt)"
                       class="sr-only"
                       @change="catalogStore.toggleFilter(group.key, opt)"
                     />
@@ -225,7 +267,9 @@ function activeCountForGroup(key) {
                       :class="
                         selectedFilters[group.key].includes(opt)
                           ? 'border-forest bg-transparent'
-                          : 'border-[#d8d8ce] group-hover/opt:border-forest/55 bg-transparent'
+                          : isOptionDisabled(group.key, opt)
+                            ? 'border-[#e4e3da] bg-transparent'
+                            : 'border-[#d8d8ce] group-hover/opt:border-forest/55 bg-transparent'
                       "
                     >
                       <span
@@ -233,7 +277,7 @@ function activeCountForGroup(key) {
                         :class="selectedFilters[group.key].includes(opt) ? 'scale-100 opacity-100' : 'scale-0 opacity-0'"
                       />
                     </span>
-                    <span class="group-hover/opt:underline underline-offset-2">
+                    <span :class="isOptionDisabled(group.key, opt) ? '' : 'group-hover/opt:underline underline-offset-2'">
                       {{ optionLabel(group.key, opt) }} ({{ facetCounts[group.key][opt] }})
                     </span>
                   </label>

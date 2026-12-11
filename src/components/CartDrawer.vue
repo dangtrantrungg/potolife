@@ -1,19 +1,21 @@
 <script setup>
-import { computed, onMounted, onUnmounted } from 'vue'
-import { RouterLink } from 'vue-router'
+import { computed, watch, onMounted, onUnmounted } from 'vue'
+import { useRoute, RouterLink } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { useShopStore } from '@/stores/shop'
 import { useI18n } from '@/composables/useI18n'
 import { cartUpsells, freeGiftRule } from '@/data/cartData'
 import PlantArt from './PlantArt.vue'
 
+const route = useRoute()
 const shopStore = useShopStore()
-const { t } = useI18n()
+const { t, tr } = useI18n()
 const {
   cartDrawerOpen,
   cartItems,
   cartCount,
   preDiscountSubtotal,
+  freeGiftEligibleSubtotal,
   subtotal,
   totalSavings,
   freeGiftUnlocked,
@@ -23,9 +25,14 @@ const {
   giftNote,
 } = storeToRefs(shopStore)
 
-const progressPercent = computed(() =>
-  Math.min(100, Math.round((preDiscountSubtotal.value / freeGiftRule.threshold) * 100)),
-)
+const progressPercent = computed(() => {
+  const eligible = freeGiftEligibleSubtotal?.value ?? preDiscountSubtotal.value
+  return Math.min(100, Math.round((eligible / freeGiftRule.threshold) * 100))
+})
+
+function itemHref(item) {
+  return item.linkTo || (item.slug ? `/products/${item.slug}` : '/collections/all-plants')
+}
 
 function closeDrawer() {
   cartDrawerOpen.value = false
@@ -35,22 +42,47 @@ function handleKeydown(e) {
   if (e.key === 'Escape' && cartDrawerOpen.value) closeDrawer()
 }
 
+watch(
+  () => route.fullPath,
+  () => {
+    if (cartDrawerOpen.value) closeDrawer()
+  },
+)
+
+function lockBodyScroll(lock) {
+  if (typeof document === 'undefined' || typeof window === 'undefined') return
+  if (lock) {
+    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth
+    if (scrollbarWidth > 0) {
+      document.body.style.paddingRight = `${scrollbarWidth}px`
+    }
+    document.body.style.overflow = 'hidden'
+  } else {
+    document.body.style.overflow = ''
+    document.body.style.paddingRight = ''
+  }
+}
+
+watch(cartDrawerOpen, (open) => {
+  lockBodyScroll(open)
+})
+
 onMounted(() => window.addEventListener('keydown', handleKeydown))
-onUnmounted(() => window.removeEventListener('keydown', handleKeydown))
+onUnmounted(() => {
+  window.removeEventListener('keydown', handleKeydown)
+  lockBodyScroll(false)
+})
 </script>
 
 <template>
-  <Transition
-    enter-active-class="transition duration-300 ease-out"
-    enter-from-class="opacity-0"
-    enter-to-class="opacity-100"
-    leave-active-class="transition duration-200 ease-in"
-    leave-from-class="opacity-100"
-    leave-to-class="opacity-0"
-  >
-    <div v-if="cartDrawerOpen" class="fixed inset-0 z-50 flex justify-end bg-forest/45 backdrop-blur-xs" @click.self="closeDrawer">
+  <Transition name="cart-drawer" :duration="{ enter: 360, leave: 260 }">
+    <div
+      v-show="cartDrawerOpen"
+      class="fixed inset-0 z-50 flex justify-end bg-forest/45"
+      @click.self="closeDrawer"
+    >
       <aside
-        class="w-full max-w-md bg-cream text-forest h-full flex flex-col shadow-2xl"
+        class="cart-drawer-panel w-full max-w-lg bg-cream text-forest h-full flex flex-col shadow-2xl"
         role="dialog"
         aria-modal="true"
         aria-label="Shopping Cart"
@@ -120,7 +152,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown))
               class="flex gap-3.5 pb-4 border-b border-border-warm"
             >
               <RouterLink
-                :to="`/products/${item.slug || 'split-leaf-philodendron'}`"
+                :to="itemHref(item)"
                 class="w-20 h-20 rounded-xl overflow-hidden bg-sand shrink-0 block"
                 @click="closeDrawer"
               >
@@ -130,7 +162,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown))
               <div class="flex-1 min-w-0">
                 <div class="flex items-start justify-between gap-2">
                   <RouterLink
-                    :to="`/products/${item.slug || 'split-leaf-philodendron'}`"
+                    :to="itemHref(item)"
                     class="text-sm font-medium text-forest hover:text-terracotta-dark leading-snug"
                     @click="closeDrawer"
                   >
@@ -192,7 +224,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown))
               </div>
               <div class="flex-1 min-w-0">
                 <span class="inline-block rounded px-1.5 py-0.5 text-[11px] font-semibold bg-berry text-cream mb-0.5">
-                  {{ freeGiftRule.giftItem.badge }}
+                  {{ tr(freeGiftRule.giftItem.badge) }}
                 </span>
                 <p class="text-xs font-medium text-forest">{{ freeGiftRule.giftItem.name }}</p>
               </div>

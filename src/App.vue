@@ -62,8 +62,12 @@ function handleBeforeEnter() {
       <div
         v-if="toastMessage"
         role="status"
-        class="fixed left-1/2 -translate-x-1/2 z-50 pointer-events-none max-w-[calc(100vw-2rem)] text-center rounded-full bg-forest text-cream px-5 sm:px-6 py-2.5 text-xs sm:text-sm font-medium shadow-lg transition-all duration-200"
-        :class="cartDrawerOpen ? 'bottom-40 sm:bottom-6' : 'bottom-6'"
+        class="fixed z-50 pointer-events-none max-w-[calc(100vw-2rem)] text-center rounded-full bg-forest text-cream px-5 sm:px-6 py-2.5 text-xs sm:text-sm font-medium shadow-lg transition-all duration-200"
+        :class="
+          cartDrawerOpen
+            ? 'left-1/2 -translate-x-1/2 bottom-44 sm:left-6 sm:translate-x-0 sm:bottom-6'
+            : 'left-1/2 -translate-x-1/2 bottom-6'
+        "
       >
         {{ toastMessage }}
       </div>

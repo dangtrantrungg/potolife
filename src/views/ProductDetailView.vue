@@ -1,7 +1,6 @@
 <script setup>
 import { ref, computed, watch } from 'vue'
 import { useRoute, RouterLink } from 'vue-router'
-import { storeToRefs } from 'pinia'
 import { useCatalogStore } from '@/stores/catalog'
 import { useShopStore } from '@/stores/shop'
 import { useI18n } from '@/composables/useI18n'
@@ -15,27 +14,67 @@ import ProductReviews from '@/components/ProductReviews.vue'
 const route = useRoute()
 const catalogStore = useCatalogStore()
 const shopStore = useShopStore()
-const { t } = useI18n()
-const { recentlyViewedProducts } = storeToRefs(catalogStore)
+const { locale, t, tr } = useI18n()
+
+const ENGRAVING_FEE = 8
 
 const activeSlideIdx = ref(0)
 const selectedSizeCode = ref('M')
 const selectedPotId = ref('grower')
 const selectedColorName = ref('Varies')
+const personalizeEnabled = ref(false)
+const engravingText = ref('')
 const sizeChartOpen = ref(false)
 const descOpen = ref(true)
 const openCareKey = ref('Light')
 
 const product = computed(() => catalogStore.getProductBySlug(route.params.slug))
-
-const selectedSizeObj = computed(
-  () => product.value.sizes.find((s) => s.code === selectedSizeCode.value) || product.value.sizes[1],
+const recommendedProducts = computed(() =>
+  typeof catalogStore.getRecommendationsForProduct === 'function'
+    ? catalogStore.getRecommendationsForProduct(product.value, 4)
+    : (catalogStore.recentlyViewedProducts || []).slice(0, 4),
 )
+
+const localizedDescription = computed(() => {
+  if (!product.value) return ''
+  if (locale.value !== 'vi') return product.value.description
+  const lightVi = t(`catalog.options.${product.value.lightLevel}`)
+  const petVi = product.value.petFriendly ? 'an toàn cho thú cưng và ' : ''
+  return `${product.value.name} (${product.value.botanicalName}) được tuyển chọn tươi mới trực tiếp từ vườn ươm, ${petVi}thích nghi tốt với không gian ${lightVi.toLowerCase()}, đi kèm thẻ hướng dẫn chăm sóc chi tiết cho từng mùa.`
+})
+
+const localizedCareGuide = computed(() => {
+  if (!product.value) return []
+  if (locale.value !== 'vi') return product.value.careGuide
+  const lightVi = t(`catalog.options.${product.value.lightLevel}`)
+  const waterKey = product.value.waterNeeds === 'Medium' ? 'waterMedium' : product.value.waterNeeds
+  const waterVi = t(`catalog.options.${waterKey}`)
+  return [
+    { key: 'Light', summary: lightVi, detail: `Phát triển tốt nhất ở nơi có ${lightVi.toLowerCase()}, tránh nắng gắt buổi trưa chiếu trực tiếp.` },
+    { key: 'Water', summary: `Nhu cầu: ${waterVi}`, detail: 'Đợi lớp đất mặt khô khoảng 2–4cm rồi mới tưới đẫm đều quanh gốc và thoát hết nước thừa.' },
+    { key: 'Humidity', summary: 'Trung bình (40–60%)', detail: 'Thích nghi tốt với độ ẩm phòng thông thường; có thể phun sương nhẹ lên tán lá khi bật điều hòa.' },
+    { key: 'Temperature', summary: '18°C – 28°C', detail: 'Đặt nơi thoáng mát, tránh luồng gió lạnh hoặc hơi nóng phả trực tiếp.' },
+    { key: 'Hardiness Zones', summary: 'Nội thất / Nhiệt đới', detail: 'Phù hợp trưng bày quanh năm trong nhà, văn phòng hoặc ban công có mái che.' },
+    { key: 'Fertilizing', summary: 'Định kỳ mỗi tháng', detail: 'Bón phân hữu cơ hoặc dung dịch dinh dưỡng pha loãng mỗi 4 tuần vào mùa cây ra lá non.' },
+    { key: 'Re-potting', summary: 'Mỗi 18–24 tháng', detail: 'Chuyển sang chậu lớn hơn 3–5cm khi rễ đã ăn kín đáy bầu.' },
+    { key: 'Cleaning', summary: 'Lau lá hàng tháng', detail: 'Dùng khăn ẩm mềm lau sạch bụi trên mặt lá giúp cây quang hợp tốt và bóng đẹp.' },
+    {
+      key: 'Propagation',
+      summary: product.value.petFriendly ? 'Tách bụi / Giâm cành (An toàn thú cưng)' : 'Giâm cành hoặc tách bụi',
+      detail: 'Nhân giống từ đốt thân khỏe mạnh trong nước sạch hoặc giá thể ẩm thoát nước tốt.',
+    },
+  ]
+})
+
+const selectedSizeObj = computed(() => {
+  const sizes = product.value?.sizes || []
+  return sizes.find((s) => s.code === selectedSizeCode.value) || sizes[1] || sizes[0] || { code: 'M', name: 'Medium', potDiameter: '6"', height: '20"–24"', price: 0, compareAt: null }
+})
 
 const availablePotStyles = computed(() =>
   potStyles.map((pot) => ({
     ...pot,
-    unlocked: pot.id !== 'smart-watering' || (product.value.smartWatering && selectedSizeCode.value !== 'S'),
+    unlocked: pot.id !== 'smart-watering' || (Boolean(product.value?.smartWatering) && selectedSizeCode.value !== 'S'),
   })),
 )
 
@@ -43,9 +82,17 @@ const selectedPotObj = computed(
   () => availablePotStyles.value.find((p) => p.id === selectedPotId.value) || availablePotStyles.value[0],
 )
 
-const unitPrice = computed(() => selectedSizeObj.value.price + selectedPotObj.value.surcharge)
+const engravingSurcharge = computed(() =>
+  product.value?.personalizable && personalizeEnabled.value && engravingText.value.trim() ? ENGRAVING_FEE : 0,
+)
+
+const unitPrice = computed(
+  () => selectedSizeObj.value.price + selectedPotObj.value.surcharge + engravingSurcharge.value,
+)
 const unitCompareAt = computed(() =>
-  selectedSizeObj.value.compareAt ? selectedSizeObj.value.compareAt + selectedPotObj.value.surcharge : null,
+  selectedSizeObj.value.compareAt
+    ? selectedSizeObj.value.compareAt + selectedPotObj.value.surcharge + engravingSurcharge.value
+    : null,
 )
 
 function selectSize(sz) {
@@ -66,11 +113,15 @@ function selectPot(pot) {
 }
 
 function handleAddToCart() {
+  if (!product.value) return
+  const cleanEngraving =
+    product.value.personalizable && personalizeEnabled.value ? engravingText.value.trim() : ''
   shopStore.addToCart(product.value, {
     size: selectedSizeObj.value.code,
     sizeName: selectedSizeObj.value.name,
     potStyle: selectedPotObj.value.label,
     potColor: selectedColorName.value,
+    engraving: cleanEngraving,
     price: unitPrice.value,
     compareAt: unitCompareAt.value,
   })
@@ -80,10 +131,13 @@ function handleAddToCart() {
 watch(
   () => route.params.slug,
   () => {
+    if (!product.value) return
     const firstAvail = product.value.sizes.find((s) => s.code === 'M' && s.available) || product.value.sizes.find((s) => s.available)
     selectedSizeCode.value = firstAvail?.code || 'M'
     selectedPotId.value = 'grower'
     selectedColorName.value = 'Varies'
+    personalizeEnabled.value = false
+    engravingText.value = ''
     activeSlideIdx.value = 0
     catalogStore.trackRecentlyViewed(product.value.id)
   },
@@ -92,7 +146,29 @@ watch(
 </script>
 
 <template>
-  <main class="bg-cream text-forest min-h-screen">
+  <main v-if="!product" class="bg-cream text-forest min-h-[70vh] flex items-center justify-center px-6 py-16 text-center">
+    <div class="max-w-md space-y-4">
+      <span class="text-xs font-semibold tracking-[0.18em] uppercase text-terracotta-dark">404</span>
+      <h1 class="font-display font-normal text-4xl">{{ t('pdp.productNotFoundTitle') }}</h1>
+      <p class="text-sm font-light text-forest/75">{{ t('pdp.productNotFoundBody') }}</p>
+      <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+        <RouterLink
+          to="/collections/all-plants"
+          class="rounded-full bg-terracotta hover:bg-terracotta-dark text-cream px-7 py-2.5 text-xs font-semibold transition-colors"
+        >
+          {{ t('nav.shopAllPlants') }}
+        </RouterLink>
+        <RouterLink
+          to="/"
+          class="rounded-full border border-forest/35 px-7 py-2.5 text-xs font-semibold hover:bg-forest hover:text-cream transition-colors"
+        >
+          {{ t('pages.backHome') }}
+        </RouterLink>
+      </div>
+    </div>
+  </main>
+
+  <main v-else class="bg-cream text-forest min-h-screen">
     <!-- Breadcrumb -->
     <nav class="mx-auto max-w-[1360px] px-4 sm:px-8 lg:px-10 pt-6 pb-3 text-xs text-forest/65 flex flex-wrap items-center gap-x-2 gap-y-1">
       <RouterLink to="/" class="hover:text-forest">{{ t('pdp.home') }}</RouterLink>
@@ -147,7 +223,7 @@ watch(
 
           <div class="flex flex-wrap items-center gap-3 mt-4">
             <span v-if="product.saleTag" class="rounded px-2.5 py-0.5 text-xs font-semibold bg-berry text-cream">
-              {{ product.saleTag }}
+              {{ tr(product.saleTag) }}
             </span>
             <span v-if="unitCompareAt" class="text-base line-through text-forest/45">
               ${{ unitCompareAt.toFixed(2) }}
@@ -167,7 +243,7 @@ watch(
         <!-- Size Selector -->
         <div>
           <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs mb-2">
-            <span><strong>{{ t('pdp.sizeLabel') }}:</strong> {{ selectedSizeObj.name }} ({{ selectedSizeObj.potDiameter }} {{ t('pdp.pot') }} &middot; {{ selectedSizeObj.height }})</span>
+            <span><strong>{{ t('pdp.sizeLabel') }}:</strong> {{ tr(selectedSizeObj.name) }} ({{ selectedSizeObj.potDiameter }} {{ t('pdp.pot') }} &middot; {{ selectedSizeObj.height }})</span>
             <button
               type="button"
               class="underline text-forest/75 hover:text-forest cursor-pointer shrink-0"
@@ -197,7 +273,7 @@ watch(
 
         <!-- Pot Style Selector -->
         <div>
-          <p class="text-xs mb-2"><strong>{{ t('pdp.potStyle') }}:</strong> {{ selectedPotObj.label }}</p>
+          <p class="text-xs mb-2"><strong>{{ t('pdp.potStyle') }}:</strong> {{ tr(selectedPotObj.label) }}</p>
           <div class="grid grid-cols-3 gap-2">
             <button
               v-for="pot in availablePotStyles"
@@ -212,12 +288,12 @@ watch(
               "
               @click="selectPot(pot)"
             >
-              <span>{{ pot.label }}</span>
+              <span>{{ tr(pot.label) }}</span>
               <span
                 v-if="pot.badge"
                 class="absolute -top-2 right-2 rounded-full bg-berry px-1.5 py-0.5 text-[11px] font-semibold text-cream"
               >
-                {{ pot.badge }}
+                {{ tr(pot.badge) }}
               </span>
             </button>
           </div>
@@ -225,18 +301,48 @@ watch(
 
         <!-- Pot Color Swatches -->
         <div>
-          <p class="text-xs mb-2"><strong>{{ t('pdp.potColor') }}:</strong> {{ selectedColorName }}</p>
+          <p class="text-xs mb-2"><strong>{{ t('pdp.potColor') }}:</strong> {{ tr(selectedColorName) }}</p>
           <div class="flex items-center gap-3">
             <button
               v-for="col in selectedPotObj.colors"
               :key="col.name"
               type="button"
-              :aria-label="col.name"
+              :aria-label="tr(col.name)"
               :style="{ backgroundColor: col.hex }"
               class="w-8 h-8 rounded-full border border-forest/25 transition-transform cursor-pointer"
               :class="selectedColorName === col.name ? 'ring-2 ring-forest ring-offset-2 ring-offset-cream scale-105' : ''"
               @click="selectedColorName = col.name"
             />
+          </div>
+        </div>
+
+        <!-- Custom Pot Engraving (Personalizable Plants) -->
+        <div v-if="product.personalizable" class="rounded-2xl bg-sand/70 border border-border-warm p-3.5 space-y-2.5">
+          <label class="flex items-center justify-between gap-3 cursor-pointer">
+            <span class="text-xs font-semibold text-forest flex items-center gap-1.5">
+              <span>&#9998;</span>
+              <span>{{ t('pdp.personalizeToggle') }} (+${{ ENGRAVING_FEE }}.00)</span>
+            </span>
+            <input
+              v-model="personalizeEnabled"
+              type="checkbox"
+              class="h-4 w-4 accent-forest cursor-pointer"
+            />
+          </label>
+          <div v-if="personalizeEnabled" class="space-y-1">
+            <div class="relative">
+              <input
+                v-model="engravingText"
+                type="text"
+                maxlength="24"
+                :placeholder="t('pdp.personalizePlaceholder')"
+                class="w-full h-9.5 rounded-full bg-white border border-border-warm pl-4 pr-14 text-xs text-forest focus:outline-none focus:border-forest"
+              />
+              <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-[11px] text-forest/50 tabular-nums">
+                {{ engravingText.length }}/24
+              </span>
+            </div>
+            <p class="text-[11px] text-forest/65 pl-1">{{ t('pdp.personalizeHint') }}</p>
           </div>
         </div>
 
@@ -265,7 +371,7 @@ watch(
             <span>{{ t('pdp.description') }}</span>
             <span>{{ descOpen ? '−' : '+' }}</span>
           </button>
-          <p v-if="descOpen" class="text-sm font-light text-forest/80 leading-relaxed">{{ product.description }}</p>
+          <p v-if="descOpen" class="text-sm font-light text-forest/80 leading-relaxed">{{ localizedDescription }}</p>
           <div class="flex flex-wrap gap-4 text-xs font-medium underline underline-offset-4 pt-1">
             <a href="#pdp-care" class="hover:text-terracotta-dark">{{ t('pdp.careGuide') }}</a>
             <a href="#pdp-related" class="hover:text-terracotta-dark">{{ t('pdp.relatedLink') }}</a>
@@ -289,13 +395,13 @@ watch(
         </div>
 
         <div class="lg:col-span-8 divide-y divide-border-warm rounded-2xl bg-cream p-4 sm:p-6 border border-border-warm">
-          <div v-for="item in product.careGuide" :key="item.key" class="py-3.5 first:pt-0 last:pb-0">
+          <div v-for="item in localizedCareGuide" :key="item.key" class="py-3.5 first:pt-0 last:pb-0">
             <button
               type="button"
               class="w-full flex items-center justify-between gap-3 text-left cursor-pointer"
               @click="openCareKey = openCareKey === item.key ? '' : item.key"
             >
-              <span class="text-sm font-semibold text-forest shrink-0">{{ item.key }}</span>
+              <span class="text-sm font-semibold text-forest shrink-0">{{ tr(item.key) }}</span>
               <span class="text-xs text-forest/65 flex items-center gap-2 sm:gap-3 text-right min-w-0">
                 <span class="truncate">{{ item.summary }}</span>
                 <span class="text-base shrink-0">{{ openCareKey === item.key ? '−' : '+' }}</span>
@@ -309,15 +415,15 @@ watch(
       </div>
     </section>
 
-    <!-- Recently Viewed -->
+    <!-- Related & Recently Viewed (excluding current product) -->
     <section id="pdp-related" class="mx-auto max-w-[1360px] px-4 sm:px-8 lg:px-10 py-14">
-      <h2 class="font-display font-normal text-3xl text-forest mb-8">{{ t('pdp.recentlyViewed') }}</h2>
+      <h2 class="font-display font-normal text-3xl text-forest mb-8">{{ t('pdp.relatedLink') }}</h2>
       <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-5">
-        <ProductCard v-for="rel in recentlyViewedProducts.slice(0, 4)" :key="rel.id" :product="rel" />
+        <ProductCard v-for="rel in recommendedProducts" :key="rel.id" :product="rel" />
       </div>
     </section>
 
-    <ProductReviews />
+    <ProductReviews :total-reviews="product.reviews" :average-rating="product.rating" />
     <SizeChartModal :open="sizeChartOpen" @close="sizeChartOpen = false" />
   </main>
 </template>

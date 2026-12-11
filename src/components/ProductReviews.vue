@@ -3,13 +3,36 @@ import { ref, computed } from 'vue'
 import { useI18n } from '@/composables/useI18n'
 import { pdpReviewSummary } from '@/data/catalogData'
 
-const { t } = useI18n()
+const props = defineProps({
+  totalReviews: {
+    type: Number,
+    default: pdpReviewSummary.total,
+  },
+  averageRating: {
+    type: Number,
+    default: pdpReviewSummary.average,
+  },
+})
+
+const { t, tr } = useI18n()
+
+const displayAverage = computed(() => props.averageRating ?? pdpReviewSummary.average)
+const displayTotal = computed(() => props.totalReviews ?? pdpReviewSummary.total)
 
 const activeFilter = ref('All Reviews')
 const query = ref('')
 
+const localizedReviews = computed(() => {
+  const list = t('reviewsList')
+  return pdpReviewSummary.reviews.map((rev, idx) => ({
+    ...rev,
+    title: list?.[idx]?.title || rev.title,
+    body: list?.[idx]?.body || rev.body,
+  }))
+})
+
 const filteredReviews = computed(() => {
-  return pdpReviewSummary.reviews.filter((rev) => {
+  return localizedReviews.value.filter((rev) => {
     const matchesTag = activeFilter.value === 'All Reviews' || rev.tag === activeFilter.value
     const q = query.value.trim().toLowerCase()
     const matchesQuery =
@@ -29,10 +52,10 @@ const filteredReviews = computed(() => {
       <!-- Score & Distribution -->
       <div class="lg:col-span-4 rounded-2xl bg-sand p-6 space-y-4">
         <div class="flex items-baseline gap-3">
-          <span class="font-display text-4xl text-forest">{{ pdpReviewSummary.average }}</span>
+          <span class="font-display text-4xl text-forest">{{ displayAverage }}</span>
           <div>
             <div class="text-terracotta text-sm">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
-            <p class="text-xs text-forest/70">{{ t('pdp.basedOn') }} {{ pdpReviewSummary.total }} {{ t('pdp.reviewsWord') }}</p>
+            <p class="text-xs text-forest/70">{{ t('pdp.basedOn') }} {{ displayTotal }} {{ t('pdp.reviewsWord') }}</p>
           </div>
         </div>
 
@@ -63,7 +86,7 @@ const filteredReviews = computed(() => {
               "
               @click="activeFilter = pill"
             >
-              {{ pill }}
+              {{ tr(pill) }}
             </button>
           </div>
 

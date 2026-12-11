@@ -9,6 +9,9 @@ const { t } = useI18n()
 const activeIndex = ref(0)
 const localizedSlide = computed(() => t('hero.slides')[activeIndex.value])
 let timer = null
+let isPaused = false
+let touchStartX = 0
+let touchStartY = 0
 
 function goTo(idx) {
   activeIndex.value = (idx + heroSlides.length) % heroSlides.length
@@ -16,9 +19,41 @@ function goTo(idx) {
 
 function resetAutoAdvance() {
   if (timer) clearInterval(timer)
+  if (isPaused) return
   timer = setInterval(() => {
     goTo(activeIndex.value + 1)
   }, 9000)
+}
+
+function pauseAutoAdvance() {
+  isPaused = true
+  if (timer) {
+    clearInterval(timer)
+    timer = null
+  }
+}
+
+function resumeAutoAdvance() {
+  isPaused = false
+  resetAutoAdvance()
+}
+
+function handleTouchStart(e) {
+  const touch = e.changedTouches?.[0]
+  if (!touch) return
+  touchStartX = touch.clientX
+  touchStartY = touch.clientY
+}
+
+function handleTouchEnd(e) {
+  const touch = e.changedTouches?.[0]
+  if (!touch) return
+  const dx = touch.clientX - touchStartX
+  const dy = touch.clientY - touchStartY
+  if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy)) {
+    goTo(dx < 0 ? activeIndex.value + 1 : activeIndex.value - 1)
+    resetAutoAdvance()
+  }
 }
 
 onMounted(() => {
@@ -31,7 +66,16 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <section id="top" class="relative h-[420px] sm:h-[440px] lg:h-[460px] w-full overflow-hidden bg-forest">
+  <section
+    id="top"
+    class="relative h-[420px] sm:h-[440px] lg:h-[460px] w-full overflow-hidden bg-forest"
+    @mouseenter="pauseAutoAdvance"
+    @mouseleave="resumeAutoAdvance"
+    @focusin="pauseAutoAdvance"
+    @focusout="resumeAutoAdvance"
+    @touchstart.passive="handleTouchStart"
+    @touchend.passive="handleTouchEnd"
+  >
     <Transition
       mode="out-in"
       enter-active-class="transition duration-700 ease-out"
@@ -44,7 +88,7 @@ onUnmounted(() => {
       <div :key="heroSlides[activeIndex].id" class="absolute inset-0">
         <!-- Animated Backdrop -->
         <div class="absolute inset-0 animate-ken-burns">
-          <PlantArt :art="heroSlides[activeIndex].art" :alt="heroSlides[activeIndex].title" />
+          <PlantArt :art="heroSlides[activeIndex].art" :alt="localizedSlide.title" />
         </div>
         <div class="absolute inset-0 bg-gradient-to-b from-black/20 via-black/25 to-black/40" />
 

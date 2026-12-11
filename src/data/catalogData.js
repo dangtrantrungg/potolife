@@ -246,6 +246,13 @@ function createProduct({
   description = '',
 }) {
   const sizes = buildSizes(price, compareAt, unavailableSizes)
+  const availableSizes = sizes.filter((s) => s.available)
+  const lowestSize = availableSizes.reduce(
+    (min, s) => (s.price < min.price ? s : min),
+    availableSizes[0] || sizes[1],
+  )
+  const fromPrice = lowestSize ? lowestSize.price : price
+  const fromCompareAt = lowestSize ? lowestSize.compareAt : compareAt
   const potTypes = ['Grower', 'Eco Pot']
   if (smartWatering) potTypes.push('Smart Watering')
   if (personalizable) potTypes.push('Personalizable')
@@ -258,6 +265,8 @@ function createProduct({
     aka,
     price,
     compareAt,
+    fromPrice,
+    fromCompareAt,
     rating,
     reviews,
     saleTag,

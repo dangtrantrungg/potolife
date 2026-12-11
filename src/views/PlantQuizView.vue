@@ -1,17 +1,20 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { RouterLink } from 'vue-router'
+import { useShopStore } from '@/stores/shop'
 import { useI18n } from '@/composables/useI18n'
 import { quizSteps } from '@/data/pagesData'
 import { catalogProducts } from '@/data/catalogData'
 import PlantArt from '@/components/PlantArt.vue'
 import ProductCard from '@/components/ProductCard.vue'
 
+const shopStore = useShopStore()
 const { t } = useI18n()
 
 const phase = ref('intro') // 'intro' | 'questions' | 'results'
 const stepIdx = ref(0)
 const validationError = ref('')
+const emailError = ref('')
 
 const answers = ref({
   pets: '',
@@ -26,7 +29,26 @@ const answers = ref({
 
 const totalSteps = quizSteps.length + 1
 const currentQuestion = computed(() => quizSteps[stepIdx.value] || null)
+const localizedQuestion = computed(() => t('quizPage.steps')[stepIdx.value] || null)
 const progressPct = computed(() => Math.round(((stepIdx.value + 1) / totalSteps) * 100))
+
+const resultsHeading = computed(() => {
+  const cleanName = answers.value.name.trim()
+  if (cleanName) {
+    return t('quizPage.resultsTitleNamed').replace('{name}', cleanName)
+  }
+  return t('quizPage.resultsTitle')
+})
+
+const localizedLightSummary = computed(() => {
+  if (!answers.value.light.length) return t('quizPage.balancedLight')
+  return answers.value.light
+    .map((val) => {
+      const translated = t(`catalog.options.${val}`)
+      return translated === `catalog.options.${val}` ? val : translated
+    })
+    .join(', ')
+})
 
 const matchedPlants = computed(() => {
   const list = catalogProducts.filter((p) => {
@@ -38,7 +60,14 @@ const matchedPlants = computed(() => {
     }
     return true
   })
-  return (list.length ? list : catalogProducts.slice(0, 4)).slice(0, 4)
+  const pool = list.length ? [...list] : [...catalogProducts]
+  if (answers.value.travel === 'high') {
+    pool.sort((a, b) => {
+      const score = (p) => (p.waterNeeds === 'Low' ? 2 : 0) + (p.smartWatering ? 1 : 0)
+      return score(b) - score(a)
+    })
+  }
+  return pool.slice(0, 4)
 })
 
 function selectSingle(key, val) {
@@ -58,15 +87,29 @@ function toggleMulti(key, val) {
 function nextMulti() {
   const q = currentQuestion.value
   if (q && !answers.value[q.id].length) {
-    validationError.value = 'At least one option must be selected'
+    validationError.value = t('quizPage.minSelectErr')
     return
   }
   validationError.value = ''
   stepIdx.value += 1
 }
 
+function finishQuiz() {
+  const cleanEmail = answers.value.email.trim()
+  if (cleanEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+    emailError.value = t('quizPage.emailErr')
+    return
+  }
+  emailError.value = ''
+  if (cleanEmail && answers.value.optIn) {
+    shopStore.subscribeNewsletter(cleanEmail, 10)
+  }
+  phase.value = 'results'
+}
+
 function goBack() {
   validationError.value = ''
+  emailError.value = ''
   if (stepIdx.value === 0) phase.value = 'intro'
   else stepIdx.value -= 1
 }
@@ -74,6 +117,7 @@ function goBack() {
 function restartQuiz() {
   answers.value = { pets: '', experience: '', travel: '', light: [], sizes: [], name: '', email: '', optIn: true }
   stepIdx.value = 0
+  emailError.value = ''
   phase.value = 'intro'
 }
 </script>
@@ -94,8 +138,7 @@ function restartQuiz() {
             {{ t('pages.quizTitle') }}
           </h1>
           <p class="text-base font-light text-forest/80 leading-relaxed">
-            Tell us about your pets, light, and routine in 6 quick steps—we will match you with nursery-fresh picks
-            tailored to your space.
+            {{ t('quizPage.introBody') }}
           </p>
           <button
             type="button"
@@ -113,9 +156,9 @@ function restartQuiz() {
         <div class="space-y-3">
           <div class="flex items-center justify-between text-xs font-medium">
             <button type="button" class="hover:text-terracotta-dark cursor-pointer" @click="goBack">
-              &larr; Back
+              &larr; {{ t('quizPage.back') }}
             </button>
-            <span class="text-forest/70">{{ stepIdx + 1 }} of {{ totalSteps }}</span>
+            <span class="text-forest/70">{{ stepIdx + 1 }} {{ t('quizPage.of') }} {{ totalSteps }}</span>
           </div>
           <div class="h-2 w-full rounded-full bg-sand overflow-hidden">
             <div class="h-full bg-sage-text transition-all duration-300 rounded-full" :style="{ width: `${progressPct}%` }" />
@@ -123,25 +166,25 @@ function restartQuiz() {
         </div>
 
         <!-- Question Card (Steps 1–5) -->
-        <div v-if="currentQuestion" class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center rounded-2xl bg-sand/55 border border-border-warm p-6 sm:p-10">
+        <div v-if="currentQuestion && localizedQuestion" class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center rounded-2xl bg-sand/55 border border-border-warm p-6 sm:p-10">
           <div class="md:col-span-5 aspect-square rounded-xl overflow-hidden bg-cream">
-            <PlantArt :art="currentQuestion.art" :alt="currentQuestion.question" />
+            <PlantArt :art="currentQuestion.art" :alt="localizedQuestion.question" />
           </div>
 
           <div class="md:col-span-7 space-y-5">
             <div>
               <h2 class="font-display font-normal text-3xl sm:text-[36px] leading-tight mb-2">
-                {{ currentQuestion.question }}
+                {{ localizedQuestion.question }}
               </h2>
               <p class="text-xs font-medium uppercase tracking-wider text-forest/60">
-                {{ currentQuestion.hint }}
+                {{ localizedQuestion.hint }}
               </p>
             </div>
 
             <!-- Single-select options -->
             <div v-if="currentQuestion.type === 'single'" class="space-y-2.5">
               <button
-                v-for="opt in currentQuestion.options"
+                v-for="(opt, oIdx) in currentQuestion.options"
                 :key="opt.value"
                 type="button"
                 class="w-full text-left rounded-full px-5 py-3 text-sm font-medium border transition-colors cursor-pointer"
@@ -152,7 +195,7 @@ function restartQuiz() {
                 "
                 @click="selectSingle(currentQuestion.id, opt.value)"
               >
-                {{ opt.label }}
+                {{ localizedQuestion.options[oIdx] || opt.label }}
               </button>
             </div>
 
@@ -160,7 +203,7 @@ function restartQuiz() {
             <div v-else class="space-y-3">
               <div class="flex flex-wrap gap-2.5">
                 <button
-                  v-for="opt in currentQuestion.options"
+                  v-for="(opt, oIdx) in currentQuestion.options"
                   :key="opt.value"
                   type="button"
                   class="rounded-full px-5 py-2.5 text-sm font-medium border transition-colors cursor-pointer"
@@ -171,7 +214,7 @@ function restartQuiz() {
                   "
                   @click="toggleMulti(currentQuestion.id, opt.value)"
                 >
-                  {{ opt.label }}
+                  {{ localizedQuestion.options[oIdx] || opt.label }}
                 </button>
               </div>
               <p v-if="validationError" class="text-xs font-medium text-berry">{{ validationError }}</p>
@@ -180,60 +223,69 @@ function restartQuiz() {
                 class="rounded-full bg-terracotta hover:bg-terracotta-dark text-cream px-8 py-2.5 text-xs font-semibold cursor-pointer"
                 @click="nextMulti"
               >
-                Next &rsaquo;
+                {{ t('quizPage.next') }} &rsaquo;
               </button>
             </div>
 
             <p class="rounded-xl bg-sage/50 px-4 py-2.5 text-xs text-sage-text">
-              {{ currentQuestion.tip }}
+              {{ localizedQuestion.tip }}
             </p>
           </div>
         </div>
 
         <!-- Step 6: Lead Gate / Finish -->
-        <div v-else class="max-w-xl mx-auto rounded-2xl bg-sand/65 border border-border-warm p-5 sm:p-8 space-y-5">
-          <h2 class="font-display text-3xl text-center">Last step before you can see the results!</h2>
+        <form
+          v-else
+          novalidate
+          class="max-w-xl mx-auto rounded-2xl bg-sand/65 border border-border-warm p-5 sm:p-8 space-y-5"
+          @submit.prevent="finishQuiz"
+        >
+          <h2 class="font-display text-3xl text-center">{{ t('quizPage.gateTitle') }}</h2>
           <p class="text-sm font-light text-forest/75 text-center">
-            Optional: enter your name &amp; email to save your matches (or click directly below to preview).
+            {{ t('quizPage.gateSub') }}
           </p>
           <div class="space-y-3">
             <input
               v-model="answers.name"
               type="text"
-              placeholder="Your name"
-              class="w-full h-11 rounded-full bg-white border border-border-warm px-5 text-sm"
+              :placeholder="t('quizPage.namePlaceholder')"
+              class="w-full h-11 rounded-full bg-white border border-border-warm px-5 text-sm focus:outline-none focus:border-forest"
             />
-            <input
-              v-model="answers.email"
-              type="email"
-              placeholder="Email address"
-              class="w-full h-11 rounded-full bg-white border border-border-warm px-5 text-sm"
-            />
+            <div>
+              <input
+                v-model="answers.email"
+                type="email"
+                :placeholder="t('quizPage.emailPlaceholder')"
+                class="w-full h-11 rounded-full bg-white border px-5 text-sm focus:outline-none transition-colors"
+                :class="emailError ? 'border-berry' : 'border-border-warm focus:border-forest'"
+                @input="emailError = ''"
+              />
+              <p v-if="emailError" class="text-xs font-medium text-berry mt-1 pl-3">{{ emailError }}</p>
+            </div>
             <label class="flex items-center gap-2 text-xs text-forest/75 cursor-pointer">
               <input v-model="answers.optIn" type="checkbox" class="accent-forest" />
-              <span>Send me plant care tips and seasonal discounts</span>
+              <span>{{ t('quizPage.optInLabel') }}</span>
             </label>
           </div>
           <button
-            type="button"
-            class="w-full rounded-full bg-terracotta hover:bg-terracotta-dark text-cream py-3 text-sm font-semibold cursor-pointer"
-            @click="phase = 'results'"
+            type="submit"
+            class="w-full rounded-full bg-terracotta hover:bg-terracotta-dark text-cream py-3 text-sm font-semibold cursor-pointer transition-colors"
           >
-            See Results &rsaquo;
+            {{ t('quizPage.seeResults') }} &rsaquo;
           </button>
-        </div>
+        </form>
       </section>
 
       <!-- Matched Plants Results -->
       <section v-else class="space-y-8">
         <div class="text-center space-y-3">
           <span class="text-[12px] font-semibold tracking-[0.18em] uppercase text-terracotta-dark">
-            YOUR NURSERY MATCHES
+            {{ t('quizPage.resultsEyebrow') }}
           </span>
-          <h1 class="font-display text-4xl sm:text-5xl">Plants Picked For Your Space</h1>
+          <h1 class="font-display text-4xl sm:text-5xl">{{ resultsHeading }}</h1>
           <p class="text-sm font-light text-forest/75 max-w-xl mx-auto">
-            Matched for {{ answers.pets === 'yes' ? 'pet-friendly homes' : 'indoor spaces' }} with
-            {{ answers.light.join(', ') || 'balanced light' }}.
+            {{ answers.pets === 'yes' ? t('quizPage.matchedForPets') : t('quizPage.matchedForIndoor') }}
+            {{ t('quizPage.withLight') }} {{ localizedLightSummary }}<span v-if="answers.travel === 'high'"> &middot; {{ t('quizPage.travelNote') }}</span>.
           </p>
         </div>
 
@@ -247,13 +299,13 @@ function restartQuiz() {
             class="rounded-full border border-forest/35 px-7 py-2.5 text-xs font-semibold hover:bg-forest hover:text-cream transition-colors cursor-pointer"
             @click="restartQuiz"
           >
-            Retake Quiz
+            {{ t('quizPage.retake') }}
           </button>
           <RouterLink
             to="/collections/all-plants"
             class="rounded-full bg-terracotta hover:bg-terracotta-dark text-cream px-8 py-2.5 text-xs font-semibold transition-colors"
           >
-            Browse All Plants
+            {{ t('quizPage.browseAll') }}
           </RouterLink>
         </div>
       </section>

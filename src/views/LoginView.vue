@@ -34,7 +34,7 @@ function resolveSafeRedirect() {
 }
 
 function handleBack() {
-  if (window.history.length > 1) {
+  if (window.history.state?.back) {
     router.back()
   } else {
     router.push('/')
@@ -156,7 +156,7 @@ watch(
         </div>
 
         <!-- Right Spacious Centered Auth Form -->
-        <div class="lg:col-span-7 flex flex-col p-5 sm:p-7 lg:px-9 lg:py-6 lg:overflow-y-auto no-scrollbar">
+        <div class="lg:col-span-7 flex flex-col p-5 sm:p-7 lg:px-9 lg:py-6 lg:overflow-y-auto">
           <div class="w-full m-auto space-y-3.5 transition-all duration-200" :class="mode === 'register' ? 'max-w-lg' : 'max-w-md'">
           <!-- Mode Tabs -->
           <div v-if="mode !== 'forgot'" class="flex gap-8 border-b border-border-warm">

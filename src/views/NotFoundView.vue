@@ -8,10 +8,12 @@ const { t } = useI18n()
 <template>
   <main class="bg-cream text-forest min-h-[70vh] flex items-center justify-center px-6 py-16 text-center">
     <div class="max-w-md space-y-4">
-      <span class="text-xs font-semibold tracking-[0.18em] uppercase text-terracotta-dark">404 &middot; PAGE NOT FOUND</span>
+      <span class="text-xs font-semibold tracking-[0.18em] uppercase text-terracotta-dark">
+        {{ t('notFoundPage.eyebrow') }}
+      </span>
       <h1 class="font-display font-normal text-4xl sm:text-5xl">{{ t('pages.notFoundTitle') }}</h1>
       <p class="text-sm font-light text-forest/75">
-        The page you are looking for has moved or no longer exists. Let us guide you back to the nursery.
+        {{ t('notFoundPage.body') }}
       </p>
       <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
         <RouterLink

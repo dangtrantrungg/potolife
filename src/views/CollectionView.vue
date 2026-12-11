@@ -3,8 +3,9 @@ import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter, RouterLink } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { useCatalogStore } from '@/stores/catalog'
+import { useShopStore } from '@/stores/shop'
 import { useI18n } from '@/composables/useI18n'
-import { plpViewModes } from '@/data/catalogData'
+import { PLP_PAGE_SIZE, plpViewModes } from '@/data/catalogData'
 import PlantArt from '@/components/PlantArt.vue'
 import ProductCard from '@/components/ProductCard.vue'
 import CollectionFilters from '@/components/CollectionFilters.vue'
@@ -12,11 +13,15 @@ import CollectionFilters from '@/components/CollectionFilters.vue'
 const route = useRoute()
 const router = useRouter()
 const catalogStore = useCatalogStore()
+const shopStore = useShopStore()
 const { t } = useI18n()
 const {
   sortOptions,
+  activeCollectionSlug,
+  collectionExists,
   activeCollection,
   searchFilter,
+  selectedFilters,
   sortBy,
   viewMode,
   collectionCounts,
@@ -30,6 +35,8 @@ const mobileFiltersOpen = ref(false)
 const openFaqIdx = ref(0)
 const sortMenuOpen = ref(false)
 const sortMenuRef = ref(null)
+const debouncedSearchKey = ref('')
+let searchKeyTimer = null
 
 const popularCollections = computed(() => [
   {
@@ -67,9 +74,33 @@ const progressPercent = computed(() => {
   return Math.min(100, Math.round((visibleProducts.value.length / sortedProducts.value.length) * 100))
 })
 
+const isValidCollection = computed(() => collectionExists?.value !== false)
+
+watch(
+  searchFilter,
+  (val) => {
+    if (searchKeyTimer) clearTimeout(searchKeyTimer)
+    const next = (val || '').trim().toLowerCase()
+    if (!next) {
+      debouncedSearchKey.value = ''
+      return
+    }
+    searchKeyTimer = setTimeout(() => {
+      debouncedSearchKey.value = next
+    }, 220)
+  },
+  { immediate: true },
+)
+
+const gridTransitionKey = computed(() => {
+  const filterKey = JSON.stringify(selectedFilters.value)
+  return `${activeCollectionSlug.value}|${viewMode.value}|${sortBy.value}|${debouncedSearchKey.value}|${filterKey}`
+})
+
 function clearAllAndQuery() {
   catalogStore.clearFilters()
-  if (route.query.q) {
+  shopStore.searchQuery = ''
+  if (Object.keys(route.query).length > 0) {
     router.replace({ path: route.path })
   }
 }
@@ -98,10 +129,15 @@ watch(mobileFiltersOpen, (open) => {
 })
 
 watch(
-  () => [route.params.slug, route.query.q],
-  ([slug, q]) => {
-    catalogStore.setCollection(slug)
-    searchFilter.value = typeof q === 'string' ? q : ''
+  () => [route.name, route.params.slug, route.fullPath],
+  ([routeName, slug]) => {
+    if (routeName && routeName !== 'collection') return
+    if (typeof catalogStore.applyRouteState === 'function') {
+      catalogStore.applyRouteState({ slug, query: route.query })
+    } else {
+      catalogStore.setCollection(slug)
+      searchFilter.value = typeof route.query.q === 'string' ? route.query.q : ''
+    }
     mobileFiltersOpen.value = false
   },
   { immediate: true },
@@ -112,6 +148,7 @@ onMounted(() => {
   document.addEventListener('click', handleDocumentClick)
 })
 onUnmounted(() => {
+  if (searchKeyTimer) clearTimeout(searchKeyTimer)
   window.removeEventListener('keydown', handleKeydown)
   document.removeEventListener('click', handleDocumentClick)
   if (typeof document !== 'undefined') document.body.style.overflow = ''
@@ -119,7 +156,30 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <main class="bg-cream text-forest min-h-screen">
+  <!-- Unknown Collection 404 Fallback -->
+  <main v-if="!isValidCollection" class="bg-cream text-forest min-h-[70vh] flex items-center justify-center px-6 py-16 text-center">
+    <div class="max-w-md space-y-4">
+      <span class="text-xs font-semibold tracking-[0.18em] uppercase text-terracotta-dark">404</span>
+      <h1 class="font-display font-normal text-4xl">{{ t('catalog.collectionNotFoundTitle') }}</h1>
+      <p class="text-sm font-light text-forest/75">{{ t('catalog.collectionNotFoundBody') }}</p>
+      <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+        <RouterLink
+          to="/collections/all-plants"
+          class="rounded-full bg-terracotta hover:bg-terracotta-dark text-cream px-7 py-2.5 text-xs font-semibold transition-colors"
+        >
+          {{ t('nav.shopAllPlants') }}
+        </RouterLink>
+        <RouterLink
+          to="/"
+          class="rounded-full border border-forest/35 px-7 py-2.5 text-xs font-semibold hover:bg-forest hover:text-cream transition-colors"
+        >
+          {{ t('pages.backHome') }}
+        </RouterLink>
+      </div>
+    </div>
+  </main>
+
+  <main v-else class="bg-cream text-forest min-h-screen">
     <!-- Full-Bleed Vibrant Collection Hero (Lively Root Style) -->
     <section class="relative h-52 sm:h-68 lg:h-76 overflow-hidden bg-forest flex items-end">
       <div class="absolute inset-0">
@@ -278,29 +338,34 @@ onUnmounted(() => {
             </div>
           </div>
 
-          <!-- Empty State -->
-          <div v-if="!visibleProducts.length" class="rounded-2xl bg-sand p-12 text-center space-y-3">
-            <p class="font-display text-2xl">{{ t('catalog.noMatchTitle') }}</p>
-            <p class="text-sm font-light text-forest/75">
-              {{ t('catalog.noMatchBody') }} {{ collectionCounts['all-plants'] }} {{ t('catalog.plantsWord') }}.
-            </p>
-            <button
-              type="button"
-              class="rounded-full bg-terracotta hover:bg-terracotta-dark text-cream px-7 py-2.5 text-xs font-semibold cursor-pointer transition-colors"
-              @click="clearAllAndQuery"
-            >
-              {{ t('catalog.clearAllFilters') }}
-            </button>
-          </div>
+          <!-- Animated Empty State & Product Grid / List Switcher -->
+          <Transition name="view-switch" mode="out-in">
+            <div v-if="!visibleProducts.length" key="empty" class="rounded-2xl bg-sand p-12 text-center space-y-3">
+              <p class="font-display text-2xl">{{ t('catalog.noMatchTitle') }}</p>
+              <p class="text-sm font-light text-forest/75">
+                {{ t('catalog.noMatchBody') }} {{ collectionCounts[activeCollection.slug] ?? collectionCounts['all-plants'] }} {{ t('catalog.plantsWord') }}.
+              </p>
+              <button
+                type="button"
+                class="rounded-full bg-terracotta hover:bg-terracotta-dark text-cream px-7 py-2.5 text-xs font-semibold cursor-pointer transition-colors"
+                @click="clearAllAndQuery"
+              >
+                {{ t('catalog.clearAllFilters') }}
+              </button>
+            </div>
 
-          <!-- Animated Product Grid / List Switcher -->
-          <Transition v-else name="view-switch" mode="out-in">
-            <div :key="viewMode" class="grid gap-3 sm:gap-5" :class="currentViewCols">
+            <div
+              v-else
+              :key="gridTransitionKey"
+              class="grid gap-3 sm:gap-5"
+              :class="currentViewCols"
+            >
               <ProductCard
-                v-for="product in visibleProducts"
+                v-for="(product, idx) in visibleProducts"
                 :key="product.id"
                 :product="product"
                 :layout="viewMode === 'list' ? 'list' : 'grid'"
+                :class="idx >= PLP_PAGE_SIZE ? 'animate-card-enter' : ''"
               />
             </div>
           </Transition>

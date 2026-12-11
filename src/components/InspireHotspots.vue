@@ -12,6 +12,11 @@ const activeSpotId = ref(inspireHotspots[0].id)
 const activeSpot = computed(
   () => inspireHotspots.find((s) => s.id === activeSpotId.value) || inspireHotspots[0],
 )
+
+function spotLabel(spot) {
+  const map = t('hotspots')
+  return (map && typeof map === 'object' && map[spot.id]) || spot.label
+}
 </script>
 
 <template>
@@ -32,7 +37,7 @@ const activeSpot = computed(
           v-for="spot in inspireHotspots"
           :key="spot.id"
           type="button"
-          :aria-label="spot.label"
+          :aria-label="spotLabel(spot)"
           :style="{ left: `${spot.x}%`, top: `${spot.y}%` }"
           class="absolute -translate-x-1/2 -translate-y-1/2 w-9 h-9 rounded-full flex items-center justify-center cursor-pointer transition-transform duration-200 hover:scale-110"
           @click="activeSpotId = spot.id"
@@ -54,7 +59,7 @@ const activeSpot = computed(
         </button>
 
         <div class="absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)] truncate rounded-full bg-cream/90 backdrop-blur-xs px-3.5 py-1.5 text-xs font-medium text-forest">
-          {{ activeSpot.label }}
+          {{ spotLabel(activeSpot) }}
         </div>
       </div>
 

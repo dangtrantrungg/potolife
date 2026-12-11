@@ -5,7 +5,7 @@ import { useShopStore } from '@/stores/shop'
 import { useI18n } from '@/composables/useI18n'
 import PlantArt from './PlantArt.vue'
 
-const { t } = useI18n()
+const { t, tr } = useI18n()
 
 function translateStatusTag(tag) {
   if (tag === 'Best Seller') return t('product.bestSeller')
@@ -98,7 +98,7 @@ function handleQuickAdd() {
           v-if="product.saleTag"
           class="rounded px-2 py-0.5 text-[11px] font-semibold tracking-wide bg-berry text-cream"
         >
-          {{ product.saleTag }}
+          {{ tr(product.saleTag) }}
         </span>
         <span
           v-if="product.statusTag"
@@ -108,10 +108,10 @@ function handleQuickAdd() {
         </span>
       </div>
 
-      <!-- Subtle Quick-Add Reveal on Hover -->
+      <!-- Subtle Quick-Add Reveal on Hover (always visible on mobile touch) -->
       <button
         type="button"
-        class="hidden sm:inline-flex items-center absolute bottom-2 right-2 rounded-full bg-forest text-cream px-3 py-1 text-[12px] font-medium opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 focus-visible:opacity-100 focus-visible:translate-y-0 transition-all duration-250 cursor-pointer hover:bg-terracotta-dark"
+        class="inline-flex items-center absolute bottom-2 right-2 rounded-full bg-forest text-cream px-2.5 sm:px-3 py-1 text-[11px] sm:text-[12px] font-medium shadow-xs sm:opacity-0 sm:translate-y-1 sm:group-hover:opacity-100 sm:group-hover:translate-y-0 focus-visible:opacity-100 focus-visible:translate-y-0 transition-all duration-250 cursor-pointer hover:bg-terracotta-dark"
         @click="handleQuickAdd"
       >
         {{ t('product.add') }}
@@ -130,9 +130,11 @@ function handleQuickAdd() {
           {{ product.description }}
         </p>
         <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-xs">
-          <span class="font-semibold text-forest">{{ t('product.from') }} ${{ product.price.toFixed(2) }}</span>
-          <span v-if="product.compareAt" class="text-forest/45 line-through">
-            ${{ product.compareAt.toFixed(2) }}
+          <span class="font-semibold text-forest">
+            {{ t('product.from') }} ${{ (product.fromPrice ?? product.price).toFixed(2) }}
+          </span>
+          <span v-if="product.fromCompareAt ?? product.compareAt" class="text-forest/45 line-through">
+            ${{ (product.fromCompareAt ?? product.compareAt).toFixed(2) }}
           </span>
         </div>
       </div>

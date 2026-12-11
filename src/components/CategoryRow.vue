@@ -3,7 +3,7 @@ import { RouterLink } from 'vue-router'
 import { useI18n } from '@/composables/useI18n'
 import PlantArt from './PlantArt.vue'
 
-const { t } = useI18n()
+const { t, tr } = useI18n()
 
 defineProps({
   title: {
@@ -21,6 +21,18 @@ function collectionPath(id) {
     return `/collections/${id}`
   }
   if (id === 'gifting' || id === 'personalized') return '/collections/plant-gifts'
+  if (id === 'easy-care') return { path: '/collections/all-plants', query: { care: 'Easy' } }
+  const keywordMap = {
+    orchids: 'orchid',
+    'snake-plants': 'snake',
+    bromeliads: 'bromeliad',
+    'air-plants': 'airplant',
+    ficus: 'ficus',
+    succulents: 'succulent',
+  }
+  if (keywordMap[id]) {
+    return { path: '/collections/all-plants', query: { q: keywordMap[id] } }
+  }
   return '/collections/all-plants'
 }
 </script>
@@ -48,18 +60,18 @@ function collectionPath(id) {
       >
         <div class="relative w-full aspect-[4/5] rounded-2xl overflow-hidden bg-sand mb-3 shadow-xs">
           <div class="h-full w-full transition-transform duration-500 ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:transform-none">
-            <PlantArt :art="cat.art" :alt="cat.label" />
+            <PlantArt :art="cat.art" :alt="tr(cat.label)" />
           </div>
           <div
             v-if="cat.hoverArt && cat.hoverArt !== cat.art"
             aria-hidden="true"
             class="absolute inset-0 opacity-0 scale-[1.04] transition-all duration-500 ease-out group-hover:opacity-100 group-hover:scale-100 group-focus-within:opacity-100 group-focus-within:scale-100 motion-reduce:transition-none motion-reduce:transform-none"
           >
-            <PlantArt :art="cat.hoverArt" :alt="`${cat.label} alternate view`" />
+            <PlantArt :art="cat.hoverArt" :alt="`${tr(cat.label)} alternate view`" />
           </div>
         </div>
         <span class="text-sm font-medium text-forest group-hover:text-terracotta-dark transition-colors">
-          {{ cat.label }}
+          {{ tr(cat.label) }}
         </span>
       </RouterLink>
     </div>

@@ -1,7 +1,11 @@
 <script setup>
+import { watch, onMounted, onUnmounted } from 'vue'
+import { useI18n } from '@/composables/useI18n'
 import { sizeChart } from '@/data/catalogData'
 
-defineProps({
+const { t, tr } = useI18n()
+
+const props = defineProps({
   open: {
     type: Boolean,
     required: true,
@@ -9,6 +13,26 @@ defineProps({
 })
 
 const emit = defineEmits(['close'])
+
+function handleKeydown(e) {
+  if (e.key === 'Escape' && props.open) {
+    emit('close')
+  }
+}
+
+watch(
+  () => props.open,
+  (isOpen) => {
+    if (typeof document === 'undefined') return
+    document.body.style.overflow = isOpen ? 'hidden' : ''
+  },
+)
+
+onMounted(() => window.addEventListener('keydown', handleKeydown))
+onUnmounted(() => {
+  window.removeEventListener('keydown', handleKeydown)
+  if (typeof document !== 'undefined') document.body.style.overflow = ''
+})
 </script>
 
 <template>
@@ -30,7 +54,7 @@ const emit = defineEmits(['close'])
     >
       <div class="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-cream border border-border-warm shadow-xl p-5 sm:p-8 text-forest">
         <div class="flex items-center justify-between mb-4">
-          <h3 class="font-display text-2xl sm:text-3xl">Plant Size Chart</h3>
+          <h3 class="font-display text-2xl sm:text-3xl">{{ t('sizeChart.title') }}</h3>
           <button
             type="button"
             aria-label="Close size chart"
@@ -42,26 +66,28 @@ const emit = defineEmits(['close'])
         </div>
 
         <p class="text-sm font-light text-forest/75 mb-5">
-          Heights are measured from the bottom of the pot to the top foliage tip.
+          {{ t('sizeChart.subtitle') }}
         </p>
 
         <div class="overflow-x-auto rounded-xl border border-border-warm">
           <table class="w-full text-left text-xs sm:text-sm">
             <thead class="bg-sand text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-forest/75">
               <tr>
-                <th class="px-3 sm:px-4 py-2.5 sm:py-3 whitespace-nowrap">Size</th>
-                <th class="px-3 sm:px-4 py-2.5 sm:py-3 whitespace-nowrap">Pot Diameter</th>
-                <th class="px-3 sm:px-4 py-2.5 sm:py-3 whitespace-nowrap">Total Height</th>
+                <th class="px-3 sm:px-4 py-2.5 sm:py-3 whitespace-nowrap">{{ t('sizeChart.colSize') }}</th>
+                <th class="px-3 sm:px-4 py-2.5 sm:py-3 whitespace-nowrap">{{ t('sizeChart.colDiameter') }}</th>
+                <th class="px-3 sm:px-4 py-2.5 sm:py-3 whitespace-nowrap">{{ t('sizeChart.colHeight') }}</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-border-warm bg-cream">
               <tr v-for="row in sizeChart" :key="row.code">
                 <td class="px-3 sm:px-4 py-2.5 sm:py-3 font-medium whitespace-nowrap">
                   <span class="inline-block w-6 text-xs font-semibold text-terracotta-dark">{{ row.code }}</span>
-                  {{ row.name }}
+                  {{ tr(row.name) }}
                 </td>
                 <td class="px-3 sm:px-4 py-2.5 sm:py-3 text-forest/80 whitespace-nowrap">{{ row.potDiameter }}</td>
-                <td class="px-3 sm:px-4 py-2.5 sm:py-3 text-forest/80 whitespace-nowrap">{{ row.plantHeight }}</td>
+                <td class="px-3 sm:px-4 py-2.5 sm:py-3 text-forest/80 whitespace-nowrap">
+                  {{ row.plantHeight.replace('Up to', t('sizeChart.upTo')) }}
+                </td>
               </tr>
             </tbody>
           </table>

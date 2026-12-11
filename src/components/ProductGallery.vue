@@ -407,8 +407,8 @@ onUnmounted(() => {
               </div>
             </div>
 
-            <!-- Right Column: Clean Editorial Sidebar (~33%, overflow hidden) -->
-            <aside class="shrink-0 lg:col-span-4 bg-cream border-t lg:border-t-0 lg:border-l border-border-warm p-3 sm:p-5 lg:p-7 flex flex-col gap-5 overflow-hidden">
+            <!-- Right Column: Clean Editorial Sidebar (~33%, scrollable on short screens) -->
+            <aside class="shrink-0 lg:col-span-4 bg-cream border-t lg:border-t-0 lg:border-l border-border-warm p-3 sm:p-5 lg:p-7 flex flex-col gap-5 overflow-x-hidden lg:overflow-y-auto">
               <!-- Desktop Top Row: Counter + Close -->
               <div class="hidden lg:flex items-center justify-between gap-3">
                 <span class="rounded-full bg-sand border border-border-warm px-3 py-1 text-xs font-semibold tabular-nums text-forest">
@@ -438,7 +438,7 @@ onUnmounted(() => {
               </div>
 
               <!-- Thumbnail Grid (Desktop 3-col / Mobile clean strip without scrollbar) -->
-              <div class="flex lg:grid lg:grid-cols-3 gap-2.5 overflow-x-auto lg:overflow-hidden no-scrollbar p-1 -m-1">
+              <div class="flex lg:grid lg:grid-cols-3 gap-2.5 overflow-x-auto lg:overflow-visible no-scrollbar p-1 -m-1">
                 <button
                   v-for="(slide, idx) in gallery"
                   :key="slide.id"

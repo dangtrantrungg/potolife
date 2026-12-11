@@ -1,13 +1,35 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useI18n } from '@/composables/useI18n'
 import { testimonials, journalFeatured, journalLatest } from '@/data/homeData'
 import PlantArt from './PlantArt.vue'
 
-const { t } = useI18n()
+const { t, tr } = useI18n()
 
 const activeReview = ref(1)
+
+const localizedTestimonials = computed(() => {
+  const list = t('testimonials')
+  return testimonials.map((item, idx) => ({
+    ...item,
+    quote: list?.[idx]?.quote || item.quote,
+    location: list?.[idx]?.location || item.location,
+  }))
+})
+
+function localizePost(post) {
+  const map = t('journalPage.articles')
+  const ov = map && typeof map === 'object' ? map[post.slug] : null
+  return {
+    ...post,
+    title: ov?.title || post.title,
+    excerpt: ov?.excerpt || post.excerpt,
+  }
+}
+
+const featuredPost = computed(() => localizePost(journalFeatured))
+const latestPosts = computed(() => journalLatest.map(localizePost))
 </script>
 
 <template>
@@ -21,7 +43,7 @@ const activeReview = ref(1)
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 lg:gap-6 items-stretch lg:items-center">
           <button
-            v-for="(item, idx) in testimonials"
+            v-for="(item, idx) in localizedTestimonials"
             :key="item.id"
             type="button"
             class="text-left rounded-2xl p-5 sm:p-7 transition-all duration-400 cursor-pointer border"
@@ -53,7 +75,7 @@ const activeReview = ref(1)
         <!-- 3-Dot Pagination -->
         <div class="flex items-center justify-center gap-2.5 mt-8">
           <button
-            v-for="(item, idx) in testimonials"
+            v-for="(item, idx) in localizedTestimonials"
             :key="item.id"
             type="button"
             :aria-label="`Highlight testimonial ${idx + 1}`"
@@ -80,19 +102,19 @@ const activeReview = ref(1)
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
         <!-- Featured Article (Left) -->
         <article class="lg:col-span-7 group flex flex-col">
-          <RouterLink :to="`/journal/${journalFeatured.slug}`" class="block rounded-2xl overflow-hidden aspect-[16/10] bg-sand mb-5">
+          <RouterLink :to="`/journal/${featuredPost.slug}`" class="block rounded-2xl overflow-hidden aspect-[16/10] bg-sand mb-5">
             <div class="h-full w-full transition-transform duration-700 ease-out group-hover:scale-105">
-              <PlantArt :art="journalFeatured.art" :alt="journalFeatured.title" />
+              <PlantArt :art="featuredPost.art" :alt="featuredPost.title" />
             </div>
           </RouterLink>
           <span class="text-[12px] font-semibold tracking-[0.16em] uppercase text-terracotta-dark mb-2">
-            {{ journalFeatured.tag }} &middot; {{ journalFeatured.readTime }}
+            {{ tr(featuredPost.tag) }} &middot; {{ tr(featuredPost.readTime) }}
           </span>
           <h3 class="font-display font-normal text-2xl sm:text-[32px] leading-snug text-forest mb-3 group-hover:text-terracotta-dark transition-colors">
-            <RouterLink :to="`/journal/${journalFeatured.slug}`">{{ journalFeatured.title }}</RouterLink>
+            <RouterLink :to="`/journal/${featuredPost.slug}`">{{ featuredPost.title }}</RouterLink>
           </h3>
           <p class="text-base font-light text-forest/75 leading-relaxed max-w-xl">
-            {{ journalFeatured.excerpt }}
+            {{ featuredPost.excerpt }}
           </p>
         </article>
 
@@ -101,7 +123,7 @@ const activeReview = ref(1)
           <p class="text-xs font-semibold tracking-[0.16em] uppercase text-forest/60 mb-4">{{ t('home.latestPosts') }}</p>
           <div class="divide-y divide-border-warm flex-1 flex flex-col justify-between">
             <article
-              v-for="post in journalLatest"
+              v-for="post in latestPosts"
               :key="post.slug"
               class="group py-4 first:pt-0 last:pb-0 flex items-center gap-4"
             >
@@ -112,7 +134,7 @@ const activeReview = ref(1)
               </RouterLink>
               <div class="min-w-0">
                 <span class="text-[11px] font-semibold tracking-[0.14em] uppercase text-forest/60">
-                  {{ post.tag }} &middot; {{ post.readTime }}
+                  {{ tr(post.tag) }} &middot; {{ tr(post.readTime) }}
                 </span>
                 <h4 class="text-sm sm:text-base font-medium text-forest leading-snug mt-1 group-hover:text-terracotta-dark transition-colors">
                   <RouterLink :to="`/journal/${post.slug}`">{{ post.title }}</RouterLink>

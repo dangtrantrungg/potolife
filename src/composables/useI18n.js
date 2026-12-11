@@ -1,6 +1,7 @@
 import { storeToRefs } from 'pinia'
 import { useLocaleStore } from '@/stores/locale'
 import { messages } from '@/data/i18n'
+import { translateDynamicLabel } from '@/data/i18nExtra'
 
 /**
  * Provides reactive locale state, translator helper, and switcher actions.
@@ -28,9 +29,14 @@ export function useI18n() {
     return fallback ?? path
   }
 
+  function tr(rawLabel) {
+    return translateDynamicLabel(locale.value, rawLabel)
+  }
+
   return {
     locale,
     t,
+    tr,
     setLocale: store.setLocale,
     toggleLocale: store.toggleLocale,
   }

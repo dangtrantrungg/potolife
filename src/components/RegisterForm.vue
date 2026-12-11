@@ -170,6 +170,10 @@ function verifyAndCreate() {
     otpError.value = t('auth.otpInvalid')
     return
   }
+  if (code !== demoOtpCode.value) {
+    otpError.value = t('auth.otpMismatch')
+    return
+  }
 
   shopStore.register({
     name: form.value.name,

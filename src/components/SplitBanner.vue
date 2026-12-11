@@ -28,7 +28,7 @@ defineProps({
           {{ banner.body }}
         </p>
         <RouterLink
-          :to="banner.ctaLabel.toLowerCase().includes('subscription') ? '/subscriptions' : '/collections/plant-gifts'"
+          :to="banner.to || (banner.reverse ? '/subscriptions' : '/collections/plant-gifts')"
           class="rounded-full bg-terracotta hover:bg-terracotta-dark text-cream px-8 py-3 text-xs sm:text-sm font-semibold tracking-wide transition-all duration-300 hover:-translate-y-0.5"
         >
           {{ banner.ctaLabel }}

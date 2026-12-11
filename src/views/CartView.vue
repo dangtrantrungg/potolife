@@ -1,26 +1,39 @@
 <script setup>
+import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { useShopStore } from '@/stores/shop'
 import { useCatalogStore } from '@/stores/catalog'
 import { useI18n } from '@/composables/useI18n'
-import { cartUpsells } from '@/data/cartData'
+import { cartUpsells, freeGiftRule } from '@/data/cartData'
 import PlantArt from '@/components/PlantArt.vue'
 import ProductCard from '@/components/ProductCard.vue'
 
 const shopStore = useShopStore()
 const catalogStore = useCatalogStore()
-const { t } = useI18n()
+const { t, tr } = useI18n()
 const {
   cartItems,
   preDiscountSubtotal,
+  freeGiftEligibleSubtotal,
   subtotal,
   totalSavings,
+  freeGiftUnlocked,
+  amountToFreeGift,
   christmasDelivery,
   giftOptionsOpen,
   giftNote,
 } = storeToRefs(shopStore)
 const { recentlyViewedProducts } = storeToRefs(catalogStore)
+
+const progressPercent = computed(() => {
+  const eligible = freeGiftEligibleSubtotal?.value ?? preDiscountSubtotal.value
+  return Math.min(100, Math.round((eligible / freeGiftRule.threshold) * 100))
+})
+
+function itemHref(item) {
+  return item.linkTo || (item.slug ? `/products/${item.slug}` : '/collections/all-plants')
+}
 </script>
 
 <template>
@@ -49,10 +62,34 @@ const { recentlyViewedProducts } = storeToRefs(catalogStore)
       <div v-else class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
         <!-- Left Column: Items & Upsells -->
         <div class="lg:col-span-8 space-y-8">
+          <!-- Free Gift Progress Bar -->
+          <div class="rounded-2xl bg-sand/70 border border-border-warm p-4 sm:p-5">
+            <div class="flex items-center justify-between text-xs font-semibold tracking-wider uppercase mb-2">
+              <span>{{ t('cart.freeGiftTitle') }}</span>
+              <span class="text-berry tabular-nums">{{ progressPercent }}%</span>
+            </div>
+            <div class="h-1.5 w-full rounded-full bg-border-warm overflow-hidden mb-2">
+              <div
+                class="h-full rounded-full transition-all duration-500"
+                :class="freeGiftUnlocked ? 'bg-olive' : 'bg-terracotta'"
+                :style="{ width: `${progressPercent}%` }"
+              />
+            </div>
+            <p class="text-xs text-forest/75">
+              <span v-if="freeGiftUnlocked" class="font-medium text-sage-text">
+                {{ t('cart.unlockedMsg') }} {{ freeGiftRule.giftItem.name }}!
+              </span>
+              <span v-else>
+                {{ t('cart.addWord') }} <strong>${{ amountToFreeGift.toFixed(2) }}</strong> {{ t('cart.moreToUnlock') }}
+                <span class="opacity-70">{{ t('cart.freeGiftFootnote') }}</span>
+              </span>
+            </p>
+          </div>
+
           <div class="divide-y divide-border-warm rounded-2xl bg-sand/55 border border-border-warm p-4 sm:p-6">
             <div v-for="item in cartItems" :key="item.lineKey" class="py-5 first:pt-0 last:pb-0 flex gap-3.5 sm:gap-5">
               <RouterLink
-                :to="`/products/${item.slug || 'split-leaf-philodendron'}`"
+                :to="itemHref(item)"
                 class="w-20 h-20 sm:w-24 sm:h-24 rounded-xl overflow-hidden bg-cream shrink-0 block"
               >
                 <PlantArt :art="item.art" :alt="item.name" />
@@ -61,7 +98,7 @@ const { recentlyViewedProducts } = storeToRefs(catalogStore)
               <div class="flex-1 min-w-0 flex flex-col sm:flex-row justify-between gap-3 sm:gap-4">
                 <div class="min-w-0">
                   <RouterLink
-                    :to="`/products/${item.slug || 'split-leaf-philodendron'}`"
+                    :to="itemHref(item)"
                     class="text-base font-medium hover:text-terracotta-dark"
                   >
                     {{ item.name }}
@@ -102,6 +139,23 @@ const { recentlyViewedProducts } = storeToRefs(catalogStore)
                     <span class="font-semibold">${{ (item.price * item.qty).toFixed(2) }}</span>
                   </div>
                 </div>
+              </div>
+            </div>
+
+            <!-- Unlocked Free Tote Bag -->
+            <div v-if="freeGiftUnlocked" class="pt-5 flex items-center gap-4">
+              <div class="w-16 h-16 rounded-xl overflow-hidden bg-cream shrink-0">
+                <PlantArt :art="freeGiftRule.giftItem.art" :alt="freeGiftRule.giftItem.name" />
+              </div>
+              <div class="flex-1 min-w-0">
+                <span class="inline-block rounded px-2 py-0.5 text-[11px] font-semibold bg-berry text-cream mb-1">
+                  {{ tr(freeGiftRule.giftItem.badge) }}
+                </span>
+                <p class="text-sm font-medium text-forest">{{ freeGiftRule.giftItem.name }}</p>
+              </div>
+              <div class="text-right text-sm shrink-0">
+                <span class="block text-xs line-through text-forest/45">${{ freeGiftRule.giftItem.compareAt.toFixed(2) }}</span>
+                <span class="font-semibold text-sage-text">{{ t('cart.freeLabel') }}</span>
               </div>
             </div>
           </div>
@@ -154,25 +208,32 @@ const { recentlyViewedProducts } = storeToRefs(catalogStore)
             >
               {{ giftOptionsOpen ? t('cart.hideGift') : t('cart.addGift') }}
             </button>
-            <div v-if="giftOptionsOpen" class="mt-3 space-y-2.5">
+            <div v-if="giftOptionsOpen" class="mt-3 rounded-xl bg-cream/70 p-3.5 space-y-2.5 border border-border-warm">
+              <p class="text-xs font-semibold text-forest/80">
+                {{ t('cart.giftCardTitle') }}
+              </p>
               <input
                 v-model="giftNote.to"
                 type="text"
                 :placeholder="t('cart.giftToPlaceholder')"
-                class="w-full rounded-lg bg-white border border-border-warm px-3 py-2 text-xs"
+                class="w-full rounded-lg bg-white border border-border-warm px-3 py-2 text-xs focus:outline-none focus:border-forest/40"
               />
               <input
                 v-model="giftNote.from"
                 type="text"
                 :placeholder="t('cart.giftFromPlaceholder')"
-                class="w-full rounded-lg bg-white border border-border-warm px-3 py-2 text-xs"
+                class="w-full rounded-lg bg-white border border-border-warm px-3 py-2 text-xs focus:outline-none focus:border-forest/40"
               />
               <textarea
                 v-model="giftNote.message"
                 rows="3"
                 :placeholder="t('cart.giftMessagePlaceholder')"
-                class="w-full rounded-lg bg-white border border-border-warm px-3 py-2 text-xs"
+                class="w-full rounded-lg bg-white border border-border-warm px-3 py-2 text-xs focus:outline-none focus:border-forest/40"
               />
+              <label class="flex items-center gap-2 text-xs text-forest/80 cursor-pointer">
+                <input v-model="giftNote.emailPreview" type="checkbox" class="accent-forest" />
+                <span>{{ t('cart.giftEmailPreview') }}</span>
+              </label>
             </div>
           </div>
 

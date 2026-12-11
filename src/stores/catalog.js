@@ -1,5 +1,5 @@
-import { ref, computed } from 'vue'
-import { defineStore } from 'pinia'
+import { ref, computed, watch } from 'vue'
+import { defineStore, acceptHMRUpdate } from 'pinia'
 import {
   PLP_PAGE_SIZE,
   catalogProducts,
@@ -7,6 +7,20 @@ import {
   filterGroups as baseFilterGroups,
   sortOptions,
 } from '@/data/catalogData'
+
+const RECENT_STORAGE_KEY = 'potolife_recently_viewed_v1'
+const DEFAULT_RECENT_IDS = ['c-peace-lily', 'p-monstera', 'c-money-tree', 'p-orchid']
+
+function loadRecentlyViewed() {
+  if (typeof window === 'undefined') return DEFAULT_RECENT_IDS
+  try {
+    const raw = window.localStorage.getItem(RECENT_STORAGE_KEY)
+    const parsed = raw ? JSON.parse(raw) : null
+    return Array.isArray(parsed) && parsed.length ? parsed : DEFAULT_RECENT_IDS
+  } catch {
+    return DEFAULT_RECENT_IDS
+  }
+}
 
 const extendedFilterGroups = [
   ...baseFilterGroups,
@@ -59,7 +73,7 @@ function matchesFacets(product, filters) {
   }
   if (
     filters.priceRange.length &&
-    !filters.priceRange.some((code) => matchesPriceRange(product.price, code))
+    !filters.priceRange.some((code) => matchesPriceRange(product.fromPrice ?? product.price, code))
   ) {
     return false
   }
@@ -91,11 +105,28 @@ export const useCatalogStore = defineStore('catalog', () => {
   const sortBy = ref('featured')
   const viewMode = ref('small')
   const visibleLimit = ref(PLP_PAGE_SIZE)
-  const recentlyViewedIds = ref(['c-peace-lily', 'p-monstera', 'c-money-tree'])
+  const recentlyViewedIds = ref(loadRecentlyViewed())
+
+  watch(
+    recentlyViewedIds,
+    (ids) => {
+      if (typeof window === 'undefined') return
+      try {
+        window.localStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify(ids))
+      } catch {
+        // Ignore storage errors
+      }
+    },
+    { deep: true },
+  )
 
   const collectionList = computed(() => collections)
   const filterGroupList = computed(() => extendedFilterGroups)
   const sortOptionList = computed(() => sortOptions)
+
+  const collectionExists = computed(() =>
+    collections.some((c) => c.slug === activeCollectionSlug.value),
+  )
 
   const activeCollection = computed(
     () => collections.find((c) => c.slug === activeCollectionSlug.value) || collections[0],
@@ -112,7 +143,9 @@ export const useCatalogStore = defineStore('catalog', () => {
       (p) =>
         p.name.toLowerCase().includes(q) ||
         p.botanicalName.toLowerCase().includes(q) ||
-        (p.aka && p.aka.toLowerCase().includes(q)),
+        (p.aka && p.aka.toLowerCase().includes(q)) ||
+        p.slug.replace(/-/g, ' ').includes(q) ||
+        p.art.replace(/-/g, ' ').includes(q),
     )
   })
 
@@ -139,9 +172,9 @@ export const useCatalogStore = defineStore('catalog', () => {
       case 'title-desc':
         return list.sort((a, b) => b.name.localeCompare(a.name))
       case 'price-asc':
-        return list.sort((a, b) => a.price - b.price)
+        return list.sort((a, b) => (a.fromPrice ?? a.price) - (b.fromPrice ?? b.price))
       case 'price-desc':
-        return list.sort((a, b) => b.price - a.price)
+        return list.sort((a, b) => (b.fromPrice ?? b.price) - (a.fromPrice ?? a.price))
       case 'date-asc':
         return list.sort((a, b) => a.createdAt.localeCompare(b.createdAt))
       case 'date-desc':
@@ -190,6 +223,23 @@ export const useCatalogStore = defineStore('catalog', () => {
     visibleLimit.value = PLP_PAGE_SIZE
   }
 
+  function applyRouteState({ slug, query = {} }) {
+    activeCollectionSlug.value = slug || 'all-plants'
+    selectedFilters.value = createEmptyFilters()
+    searchFilter.value = typeof query.q === 'string' ? query.q : ''
+
+    if (typeof query.care === 'string' && extendedFilterGroups.find((g) => g.key === 'careLevel')?.options.includes(query.care)) {
+      selectedFilters.value.careLevel = [query.care]
+    }
+    if (typeof query.light === 'string' && extendedFilterGroups.find((g) => g.key === 'lightLevel')?.options.includes(query.light)) {
+      selectedFilters.value.lightLevel = [query.light]
+    }
+    if (typeof query.price === 'string' && extendedFilterGroups.find((g) => g.key === 'priceRange')?.options.includes(query.price)) {
+      selectedFilters.value.priceRange = [query.price]
+    }
+    visibleLimit.value = PLP_PAGE_SIZE
+  }
+
   function toggleFilter(groupKey, value) {
     const list = selectedFilters.value[groupKey]
     if (!list) return
@@ -217,7 +267,7 @@ export const useCatalogStore = defineStore('catalog', () => {
   }
 
   function getProductBySlug(slug) {
-    return catalogProducts.find((p) => p.slug === slug) || catalogProducts[0]
+    return catalogProducts.find((p) => p.slug === slug) || null
   }
 
   function trackRecentlyViewed(productId) {
@@ -227,11 +277,26 @@ export const useCatalogStore = defineStore('catalog', () => {
     ].slice(0, 6)
   }
 
+  function getRecommendationsForProduct(product, limit = 4) {
+    if (!product) return recentlyViewedProducts.value.slice(0, limit)
+    const recentOthers = recentlyViewedProducts.value.filter((p) => p.id !== product.id)
+    if (recentOthers.length >= limit) return recentOthers.slice(0, limit)
+
+    const seen = new Set([product.id, ...recentOthers.map((p) => p.id)])
+    const primaryCols = product.collections.filter((c) => c !== 'all-plants')
+    const related = catalogProducts.filter(
+      (p) => !seen.has(p.id) && p.collections.some((c) => primaryCols.includes(c)),
+    )
+    const fallback = catalogProducts.filter((p) => !seen.has(p.id) && !related.includes(p))
+    return [...recentOthers, ...related, ...fallback].slice(0, limit)
+  }
+
   return {
     collections: collectionList,
     filterGroups: filterGroupList,
     sortOptions: sortOptionList,
     activeCollectionSlug,
+    collectionExists,
     activeCollection,
     searchFilter,
     selectedFilters,
@@ -247,11 +312,17 @@ export const useCatalogStore = defineStore('catalog', () => {
     activeFilterChips,
     recentlyViewedProducts,
     setCollection,
+    applyRouteState,
     toggleFilter,
     clearFilters,
     showMore,
     showAll,
     getProductBySlug,
     trackRecentlyViewed,
+    getRecommendationsForProduct,
   }
 })
+
+if (import.meta.hot) {
+  import.meta.hot.accept(acceptHMRUpdate(useCatalogStore, import.meta.hot))
+}

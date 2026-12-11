@@ -1,6 +1,7 @@
 export const cartUpsells = [
   {
     id: 'up-invigorator',
+    slug: 'heirloom-succulent-box',
     name: 'Chậu tre phối hai màu',
     price: 5.0,
     compareAt: null,
@@ -9,6 +10,7 @@ export const cartUpsells = [
   },
   {
     id: 'up-plant-food',
+    slug: 'custom-note-calathea-gift',
     name: 'Chậu tre cuộn vàng tự nhiên',
     price: 17.95,
     compareAt: null,
@@ -17,6 +19,7 @@ export const cartUpsells = [
   },
   {
     id: 'up-leaflet-monitor',
+    slug: 'pink-anthurium',
     name: 'Hoa cúc họa mi kép trắng',
     price: 15.0,
     compareAt: null,

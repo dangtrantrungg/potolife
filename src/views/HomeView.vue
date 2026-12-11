@@ -1,8 +1,10 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { RouterLink } from 'vue-router'
+import { storeToRefs } from 'pinia'
 import { useReveal } from '@/composables/useReveal'
 import { useI18n } from '@/composables/useI18n'
+import { useShopStore } from '@/stores/shop'
 import {
   trustItems,
   collectionCategories,
@@ -25,6 +27,7 @@ import PlantArt from '@/components/PlantArt.vue'
 const pageRef = ref(null)
 useReveal(pageRef)
 const { t } = useI18n()
+const { isLoggedIn } = storeToRefs(useShopStore())
 
 const localizedPersonalizedBanner = computed(() => ({
   ...splitBanners.personalized,
@@ -207,10 +210,10 @@ const localizedSubBanner = computed(() => ({
         {{ t('home.gardenClubBody') }}
       </p>
       <RouterLink
-        to="/account/login?mode=register"
+        :to="isLoggedIn ? '/account' : '/account/login?mode=register'"
         class="inline-block rounded-full bg-terracotta hover:bg-terracotta-dark text-cream px-8 py-3 text-xs sm:text-sm font-semibold tracking-wide transition-all duration-300 hover:-translate-y-0.5"
       >
-        {{ t('home.createMyAccount') }}
+        {{ isLoggedIn ? t('home.myAccountCta') : t('home.createMyAccount') }}
       </RouterLink>
       <hr class="mt-14 border-border-warm" />
     </section>

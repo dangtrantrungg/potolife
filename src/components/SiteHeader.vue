@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter, RouterLink } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { useShopStore } from '@/stores/shop'
@@ -14,7 +14,7 @@ import AccountMenuDropdown from './AccountMenuDropdown.vue'
 const route = useRoute()
 const router = useRouter()
 const shopStore = useShopStore()
-const { t } = useI18n()
+const { t, tr } = useI18n()
 const { cartCount, searchQuery, user, isLoggedIn } = storeToRefs(shopStore)
 
 const accountLabel = computed(() =>
@@ -52,24 +52,55 @@ function navLabel(item) {
 const activeAnnouncement = ref(0)
 const activeMegaTab = ref(null)
 const mobileMenuOpen = ref(false)
+const mobileSearchOpen = ref(false)
 const searchFocused = ref(false)
 const isScrolled = ref(false)
 
 let tickerTimer = null
 let closeMegaTimer = null
+let searchBlurTimer = null
+
+function handleSearchFocus() {
+  if (searchBlurTimer) clearTimeout(searchBlurTimer)
+  searchFocused.value = true
+}
+
+function handleSearchBlur() {
+  if (searchBlurTimer) clearTimeout(searchBlurTimer)
+  searchBlurTimer = setTimeout(() => {
+    searchFocused.value = false
+  }, 150)
+}
+
+function handleQuickAddFromSearch(item) {
+  shopStore.addToCart(item)
+  shopStore.cartDrawerOpen = true
+  searchFocused.value = false
+  mobileSearchOpen.value = false
+}
 
 function submitSearch() {
   const q = searchQuery.value.trim()
   searchFocused.value = false
   mobileMenuOpen.value = false
+  mobileSearchOpen.value = false
   router.push(q ? { path: '/collections/all-plants', query: { q } } : '/collections/all-plants')
 }
 
-const searchResults = computed(() => {
+const allSearchMatches = computed(() => {
   const q = searchQuery.value.trim().toLowerCase()
   if (!q) return []
-  return catalogProducts.filter((p) => p.name.toLowerCase().includes(q)).slice(0, 5)
+  return catalogProducts.filter(
+    (p) =>
+      p.name.toLowerCase().includes(q) ||
+      p.botanicalName.toLowerCase().includes(q) ||
+      (p.aka && p.aka.toLowerCase().includes(q)) ||
+      p.slug.replace(/-/g, ' ').includes(q) ||
+      p.art.replace(/-/g, ' ').includes(q),
+  )
 })
+
+const searchResults = computed(() => allSearchMatches.value.slice(0, 5))
 
 const currentMega = computed(() => (activeMegaTab.value ? megaMenuByTab[activeMegaTab.value] : null))
 
@@ -88,6 +119,16 @@ function handleScroll() {
   isScrolled.value = window.scrollY > 24
 }
 
+watch(
+  () => route.fullPath,
+  () => {
+    mobileMenuOpen.value = false
+    mobileSearchOpen.value = false
+    activeMegaTab.value = null
+    searchFocused.value = false
+  },
+)
+
 onMounted(() => {
   tickerTimer = setInterval(() => {
     activeAnnouncement.value = (activeAnnouncement.value + 1) % announcements.length
@@ -98,6 +139,7 @@ onMounted(() => {
 onUnmounted(() => {
   if (tickerTimer) clearInterval(tickerTimer)
   if (closeMegaTimer) clearTimeout(closeMegaTimer)
+  if (searchBlurTimer) clearTimeout(searchBlurTimer)
   window.removeEventListener('scroll', handleScroll)
 })
 </script>
@@ -131,6 +173,7 @@ onUnmounted(() => {
             type="button"
             class="lg:hidden p-2 -ml-2 text-forest hover:opacity-70 transition-opacity shrink-0"
             aria-label="Open navigation menu"
+            :aria-expanded="mobileMenuOpen"
             @click="mobileMenuOpen = !mobileMenuOpen"
           >
             <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
@@ -156,8 +199,8 @@ onUnmounted(() => {
                 :placeholder="t('nav.searchPlaceholder')"
                 aria-label="Search"
                 class="w-full h-10 rounded-full bg-search border border-border-warm pl-5 pr-11 text-sm text-forest placeholder:text-forest/50 focus:outline-none focus:border-forest/40 transition-colors"
-                @focus="searchFocused = true"
-                @blur="setTimeout(() => (searchFocused = false), 150)"
+                @focus="handleSearchFocus"
+                @blur="handleSearchBlur"
               />
               <button
                 type="submit"
@@ -173,40 +216,70 @@ onUnmounted(() => {
 
             <!-- Live Search Results -->
             <div
-              v-if="searchFocused && searchResults.length"
+              v-if="searchFocused && searchQuery.trim()"
               class="absolute left-0 right-0 top-12 rounded-2xl bg-cream border border-border-warm shadow-lg p-2 z-50"
             >
-              <div
-                v-for="item in searchResults"
-                :key="item.id"
-                class="w-full flex items-center gap-3 p-2 rounded-xl hover:bg-sand transition-colors text-left"
-              >
-                <RouterLink
-                  :to="`/products/${item.slug}`"
-                  class="flex items-center gap-3 min-w-0 flex-1"
-                  @click="searchFocused = false"
+              <template v-if="searchResults.length">
+                <div
+                  v-for="item in searchResults"
+                  :key="item.id"
+                  class="w-full flex items-center gap-3 p-2 rounded-xl hover:bg-sand transition-colors text-left"
                 >
-                  <div class="w-10 h-10 rounded-lg overflow-hidden shrink-0">
-                    <PlantArt :art="item.art" :alt="item.name" />
-                  </div>
-                  <div class="min-w-0 flex-1">
-                    <p class="text-sm font-medium text-forest truncate">{{ item.name }}</p>
-                    <p class="text-xs text-forest/70">from ${{ item.price }}</p>
-                  </div>
-                </RouterLink>
+                  <RouterLink
+                    :to="`/products/${item.slug}`"
+                    class="flex items-center gap-3 min-w-0 flex-1"
+                    @click="searchFocused = false"
+                  >
+                    <div class="w-10 h-10 rounded-lg overflow-hidden shrink-0">
+                      <PlantArt :art="item.art" :alt="item.name" />
+                    </div>
+                    <div class="min-w-0 flex-1">
+                      <p class="text-sm font-medium text-forest truncate">{{ item.name }}</p>
+                      <p class="text-xs text-forest/70">
+                        {{ t('product.from') }} ${{ (item.fromPrice ?? item.price).toFixed(2) }}
+                      </p>
+                    </div>
+                  </RouterLink>
+                  <button
+                    type="button"
+                    class="text-[12px] font-semibold text-terracotta-dark hover:text-forest px-2 cursor-pointer"
+                    @mousedown.prevent="handleQuickAddFromSearch(item)"
+                  >
+                    {{ t('product.add') }}
+                  </button>
+                </div>
+
                 <button
                   type="button"
-                  class="text-[12px] font-semibold text-terracotta-dark hover:text-forest px-2 cursor-pointer"
-                  @mousedown.prevent="shopStore.addToCart(item); shopStore.cartDrawerOpen = true"
+                  class="mt-1 w-full rounded-xl border-t border-border-warm pt-2.5 pb-1.5 px-3 text-xs font-semibold text-forest hover:text-terracotta-dark flex items-center justify-between cursor-pointer transition-colors"
+                  @mousedown.prevent="submitSearch"
                 >
-                  + Add
+                  <span>{{ t('nav.viewAllResults') }} ({{ allSearchMatches.length }})</span>
+                  <span>&rarr;</span>
                 </button>
-              </div>
+              </template>
+
+              <p v-else class="px-3 py-4 text-center text-xs text-forest/65">
+                {{ t('nav.noSearchResults') }} &ldquo;{{ searchQuery.trim() }}&rdquo;
+              </p>
             </div>
           </div>
 
-          <!-- Language Toggle, Account & Cart -->
-          <div class="flex items-center gap-2.5 sm:gap-4 lg:gap-5 text-[12px] font-medium text-forest shrink-0">
+          <!-- Mobile Search, Language Toggle, Account & Cart -->
+          <div class="flex items-center gap-2 sm:gap-4 lg:gap-5 text-[12px] font-medium text-forest shrink-0">
+            <button
+              type="button"
+              :aria-label="t('nav.searchMobile')"
+              :aria-expanded="mobileSearchOpen"
+              class="md:hidden p-1.5 text-forest hover:opacity-70 transition-opacity cursor-pointer"
+              @click="mobileSearchOpen = !mobileSearchOpen; mobileMenuOpen = false"
+            >
+              <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="7" />
+                <path stroke-linecap="round" d="m20 20-3.5-3.5" />
+              </svg>
+            </button>
+
             <LanguageToggle />
 
             <AccountMenuDropdown @open="activeMegaTab = null" />
@@ -275,7 +348,7 @@ onUnmounted(() => {
               <div class="col-span-7 grid grid-cols-3 gap-6">
                 <div v-for="col in currentMega.columns" :key="col.heading">
                   <p class="text-[12px] font-semibold tracking-[0.14em] text-forest/60 uppercase mb-3">
-                    {{ col.heading }}
+                    {{ tr(col.heading) }}
                   </p>
                   <ul class="space-y-2">
                     <li v-for="link in col.links" :key="link">
@@ -284,7 +357,7 @@ onUnmounted(() => {
                         class="text-sm text-forest hover:text-terracotta-dark transition-colors"
                         @click="activeMegaTab = null"
                       >
-                        {{ link }}
+                        {{ tr(link) }}
                       </RouterLink>
                     </li>
                   </ul>
@@ -301,17 +374,17 @@ onUnmounted(() => {
                   @click="activeMegaTab = null"
                 >
                   <div class="absolute inset-0 transition-transform duration-500 group-hover:scale-105">
-                    <PlantArt :art="tile.art" :alt="tile.title" />
+                    <PlantArt :art="tile.art" :alt="tr(tile.title)" />
                   </div>
                   <div class="absolute inset-0 bg-gradient-to-t from-forest/65 via-forest/15 to-transparent" />
                   <span
                     v-if="tile.badge"
                     class="absolute top-2.5 left-2.5 rounded px-2 py-0.5 text-[11px] font-semibold bg-berry text-cream"
                   >
-                    {{ tile.badge }}
+                    {{ tr(tile.badge) }}
                   </span>
                   <span class="relative text-xs font-semibold text-cream tracking-wide flex items-center gap-1">
-                    {{ tile.title }} <span class="transition-transform group-hover:translate-x-1">&rsaquo;</span>
+                    {{ tr(tile.title) }} <span class="transition-transform group-hover:translate-x-1">&rsaquo;</span>
                   </span>
                 </RouterLink>
               </div>
@@ -342,6 +415,81 @@ onUnmounted(() => {
         </div>
       </Transition>
 
+      <!-- Mobile Quick Search Bar (< md) -->
+      <Transition
+        enter-active-class="transition duration-200 ease-out"
+        enter-from-class="opacity-0 -translate-y-1.5"
+        enter-to-class="opacity-100 translate-y-0"
+        leave-active-class="transition duration-150 ease-in"
+        leave-from-class="opacity-100 translate-y-0"
+        leave-to-class="opacity-0 -translate-y-1.5"
+      >
+        <div v-if="mobileSearchOpen" class="md:hidden border-t border-border-warm bg-cream px-4 py-3 space-y-2">
+          <form class="relative flex items-center" @submit.prevent="submitSearch">
+            <input
+              v-model="searchQuery"
+              type="search"
+              :placeholder="t('nav.searchMobile')"
+              class="w-full h-10 rounded-full bg-search border border-border-warm pl-4 pr-10 text-sm text-forest focus:outline-none focus:border-forest/40"
+            />
+            <button
+              type="submit"
+              aria-label="Submit search"
+              class="absolute right-3.5 text-forest/70 hover:text-forest cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="7" />
+                <path stroke-linecap="round" d="m20 20-3.5-3.5" />
+              </svg>
+            </button>
+          </form>
+
+          <div v-if="searchQuery.trim()" class="rounded-xl bg-sand/70 border border-border-warm p-2 space-y-1">
+            <template v-if="searchResults.length">
+              <div
+                v-for="item in searchResults"
+                :key="`m-${item.id}`"
+                class="flex items-center gap-2.5 p-1.5 rounded-lg hover:bg-cream transition-colors"
+              >
+                <RouterLink
+                  :to="`/products/${item.slug}`"
+                  class="flex items-center gap-2.5 min-w-0 flex-1"
+                  @click="mobileSearchOpen = false"
+                >
+                  <div class="w-9 h-9 rounded-lg overflow-hidden shrink-0">
+                    <PlantArt :art="item.art" :alt="item.name" />
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <p class="text-xs font-medium text-forest truncate">{{ item.name }}</p>
+                    <p class="text-[11px] text-forest/70">
+                      {{ t('product.from') }} ${{ (item.fromPrice ?? item.price).toFixed(2) }}
+                    </p>
+                  </div>
+                </RouterLink>
+                <button
+                  type="button"
+                  class="text-[11px] font-semibold text-terracotta-dark px-2 py-1 cursor-pointer"
+                  @click="handleQuickAddFromSearch(item)"
+                >
+                  {{ t('product.add') }}
+                </button>
+              </div>
+              <button
+                type="button"
+                class="w-full pt-1.5 pb-0.5 px-2 text-xs font-semibold text-forest flex items-center justify-between cursor-pointer"
+                @click="submitSearch"
+              >
+                <span>{{ t('nav.viewAllResults') }} ({{ allSearchMatches.length }})</span>
+                <span>&rarr;</span>
+              </button>
+            </template>
+            <p v-else class="py-2 text-center text-xs text-forest/65">
+              {{ t('nav.noSearchResults') }} &ldquo;{{ searchQuery.trim() }}&rdquo;
+            </p>
+          </div>
+        </div>
+      </Transition>
+
       <!-- Mobile Slide Drawer -->
       <Transition
         enter-active-class="transition duration-200 ease-out"
@@ -352,13 +500,23 @@ onUnmounted(() => {
         leave-to-class="opacity-0 -translate-y-2"
       >
         <div v-if="mobileMenuOpen" class="lg:hidden border-t border-border-warm bg-cream px-4 py-4 space-y-3 max-h-[calc(100vh-7rem)] overflow-y-auto">
-          <form @submit.prevent="submitSearch">
+          <form class="relative flex items-center" @submit.prevent="submitSearch">
             <input
               v-model="searchQuery"
               type="search"
               :placeholder="t('nav.searchMobile')"
-              class="w-full h-10 rounded-full bg-search border border-border-warm px-4 text-sm text-forest"
+              class="w-full h-10 rounded-full bg-search border border-border-warm pl-4 pr-10 text-sm text-forest focus:outline-none focus:border-forest/40"
             />
+            <button
+              type="submit"
+              aria-label="Submit search"
+              class="absolute right-3.5 text-forest/70 hover:text-forest cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="7" />
+                <path stroke-linecap="round" d="m20 20-3.5-3.5" />
+              </svg>
+            </button>
           </form>
           <div class="flex flex-col space-y-2">
             <RouterLink

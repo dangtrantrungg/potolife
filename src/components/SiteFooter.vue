@@ -8,7 +8,7 @@ import { footerColumns } from '@/data/homeData'
 import { collectionRouteForLabel } from '@/utils/collectionRoute'
 
 const shopStore = useShopStore()
-const { t } = useI18n()
+const { t, tr } = useI18n()
 const { newsletterSubscribed } = storeToRefs(shopStore)
 
 function colHeadingLabel(heading) {
@@ -24,6 +24,10 @@ function handleSubscribe() {
   if (shopStore.subscribeNewsletter(email.value.trim())) {
     email.value = ''
   }
+}
+
+function handleSocialClick(social) {
+  shopStore.showToast(t('toasts.socialPreview').replace('{name}', social))
 }
 </script>
 
@@ -75,7 +79,7 @@ function handleSubscribe() {
                   :to="collectionRouteForLabel(link)"
                   class="text-[14px] font-light text-ink/80 hover:text-terracotta-dark transition-colors"
                 >
-                  {{ link }}
+                  {{ tr(link) }}
                 </RouterLink>
               </li>
             </ul>
@@ -98,15 +102,16 @@ function handleSubscribe() {
             </a>
 
             <div class="flex flex-wrap items-center gap-2">
-              <a
+              <button
                 v-for="social in socialNames"
                 :key="social"
-                href="#top"
+                type="button"
                 :aria-label="social"
-                class="w-8 h-8 rounded-full border border-forest/20 flex items-center justify-center text-[11px] font-semibold text-forest hover:bg-forest hover:text-cream transition-colors"
+                class="w-8 h-8 rounded-full border border-forest/20 flex items-center justify-center text-[11px] font-semibold text-forest hover:bg-forest hover:text-cream transition-colors cursor-pointer"
+                @click="handleSocialClick(social)"
               >
                 {{ social.slice(0, 2).toUpperCase() }}
-              </a>
+              </button>
             </div>
           </div>
         </div>
@@ -148,7 +153,7 @@ function handleSubscribe() {
           <button
             type="button"
             class="w-full rounded-full bg-olive hover:bg-forest text-white py-2 text-xs font-semibold transition-colors cursor-pointer"
-            @click="shopStore.showToast('Connected with a potolife Plant Specialist!'); chatOpen = false"
+            @click="shopStore.showToast(t('toasts.chatConnected')); chatOpen = false"
           >
             {{ t('footer.chatBtn') }}
           </button>

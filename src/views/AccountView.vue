@@ -5,6 +5,7 @@ import { storeToRefs } from 'pinia'
 import { useShopStore } from '@/stores/shop'
 import { useI18n } from '@/composables/useI18n'
 import { catalogProducts } from '@/data/catalogData'
+import PlantArt from '@/components/PlantArt.vue'
 import ProductCard from '@/components/ProductCard.vue'
 
 const route = useRoute()
@@ -15,6 +16,23 @@ const { user, isLoggedIn, mockOrders, wishlistIds } = storeToRefs(shopStore)
 
 const VALID_TABS = ['overview', 'orders', 'wishlist', 'profile']
 const activeTab = ref('overview')
+const expandedOrderId = ref(null)
+
+function toggleOrderDetails(orderId) {
+  expandedOrderId.value = expandedOrderId.value === orderId ? null : orderId
+}
+
+function orderStatusLabel(status) {
+  if (status === 'Delivered') return t('auth.statusDelivered')
+  if (status === 'Confirmed') return t('auth.statusConfirmed')
+  return status
+}
+
+function paymentMethodLabel(method) {
+  if (method === 'card') return t('cart.payCard')
+  if (method === 'ewallet') return t('cart.payWallet')
+  return t('cart.payCod')
+}
 
 const profileForm = ref({
   name: '',
@@ -51,6 +69,8 @@ function selectTab(tabId) {
 function handleSaveProfile() {
   if (shopStore.updateProfile(profileForm.value)) {
     shopStore.showToast(t('auth.profileUpdated'))
+  } else {
+    shopStore.showToast(t('auth.profileInvalid'))
   }
 }
 
@@ -221,7 +241,7 @@ watch(
                   </div>
                   <div class="text-right">
                     <span class="inline-block rounded-full bg-sage/60 px-2.5 py-0.5 text-[12px] font-medium text-sage-text">
-                      {{ order.status === 'Delivered' ? t('auth.statusDelivered') : order.status }}
+                      {{ orderStatusLabel(order.status) }}
                     </span>
                     <p class="font-semibold mt-1">${{ order.total.toFixed(2) }}</p>
                   </div>
@@ -266,19 +286,64 @@ watch(
             <div
               v-for="order in mockOrders"
               :key="order.id"
-              class="py-4 first:pt-0 last:pb-0 flex flex-wrap items-center justify-between gap-3 text-sm"
+              class="py-4 first:pt-0 last:pb-0 space-y-3 text-sm"
             >
-              <div>
-                <p class="font-semibold text-base">#{{ order.id }}</p>
-                <p class="text-xs text-forest/65 mt-0.5">
-                  {{ order.date }} &middot; {{ order.itemsCount }} {{ t('auth.itemsWord') }}
-                </p>
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <p class="font-semibold text-base">#{{ order.id }}</p>
+                  <p class="text-xs text-forest/65 mt-0.5">
+                    {{ order.date }} &middot; {{ order.itemsCount }} {{ t('auth.itemsWord') }}
+                  </p>
+                </div>
+                <div class="flex items-center gap-4">
+                  <div class="text-right">
+                    <span class="inline-block rounded-full bg-sage/60 px-3 py-0.5 text-xs font-medium text-sage-text">
+                      {{ orderStatusLabel(order.status) }}
+                    </span>
+                    <p class="font-semibold text-base mt-1">${{ order.total.toFixed(2) }}</p>
+                  </div>
+                  <button
+                    v-if="order.items?.length"
+                    type="button"
+                    class="rounded-full border border-forest/30 hover:bg-forest hover:text-cream px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer"
+                    @click="toggleOrderDetails(order.id)"
+                  >
+                    {{ expandedOrderId === order.id ? t('auth.hideDetails') : t('auth.viewDetails') }}
+                  </button>
+                </div>
               </div>
-              <div class="text-right">
-                <span class="inline-block rounded-full bg-sage/60 px-3 py-0.5 text-xs font-medium text-sage-text">
-                  {{ order.status === 'Delivered' ? t('auth.statusDelivered') : order.status }}
-                </span>
-                <p class="font-semibold text-base mt-1">${{ order.total.toFixed(2) }}</p>
+
+              <!-- Expandable Order Items & Delivery Info -->
+              <div
+                v-if="expandedOrderId === order.id && order.items?.length"
+                class="rounded-xl bg-cream border border-border-warm p-4 space-y-3 text-xs"
+              >
+                <div class="divide-y divide-border-warm">
+                  <div
+                    v-for="(item, iIdx) in order.items"
+                    :key="`${order.id}-${iIdx}`"
+                    class="py-2 first:pt-0 last:pb-0 flex items-center gap-3"
+                  >
+                    <div class="w-11 h-11 rounded-lg overflow-hidden bg-sand shrink-0">
+                      <PlantArt :art="item.art || 'monstera'" :alt="item.name" />
+                    </div>
+                    <div class="min-w-0 flex-1">
+                      <p class="font-semibold text-forest truncate">{{ item.name }} &times; {{ item.qty }}</p>
+                      <p class="text-forest/65">{{ item.variantLabel }}</p>
+                    </div>
+                    <span class="font-semibold text-forest">
+                      {{ item.price === 0 ? t('cart.freeLabel') : `$${(item.price * item.qty).toFixed(2)}` }}
+                    </span>
+                  </div>
+                </div>
+                <div class="pt-2 border-t border-border-warm flex flex-wrap justify-between gap-2 text-forest/70">
+                  <span v-if="order.shippingAddress">
+                    <strong class="text-forest">{{ t('auth.defaultAddress') }}:</strong> {{ order.shippingAddress }}
+                  </span>
+                  <span v-if="order.paymentMethod">
+                    <strong class="text-forest">{{ t('cart.paymentMethod') }}:</strong> {{ paymentMethodLabel(order.paymentMethod) }}
+                  </span>
+                </div>
               </div>
             </div>
           </div>
