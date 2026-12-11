@@ -60,7 +60,11 @@ const router = createRouter({
       component: () => import('../views/LoginView.vue'),
     },
     { path: '/login', redirect: '/account/login' },
-    { path: '/account', redirect: '/account/login' },
+    {
+      path: '/account',
+      name: 'account',
+      component: () => import('../views/AccountView.vue'),
+    },
     {
       path: '/:pathMatch(.*)*',
       name: 'not-found',

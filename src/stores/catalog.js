@@ -4,9 +4,30 @@ import {
   PLP_PAGE_SIZE,
   catalogProducts,
   collections,
-  filterGroups,
+  filterGroups as baseFilterGroups,
   sortOptions,
 } from '@/data/catalogData'
+
+const extendedFilterGroups = [
+  ...baseFilterGroups,
+  {
+    key: 'priceRange',
+    label: 'Price Range',
+    options: ['under-45', '45-65', 'over-65'],
+  },
+  {
+    key: 'saleStatus',
+    label: 'Special Offers',
+    options: ['on-sale'],
+  },
+]
+
+function matchesPriceRange(price, code) {
+  if (code === 'under-45') return price < 45
+  if (code === '45-65') return price >= 45 && price <= 65
+  if (code === 'over-65') return price > 65
+  return true
+}
 
 function matchesFacets(product, filters) {
   if (
@@ -36,6 +57,15 @@ function matchesFacets(product, filters) {
   if (filters.waterNeeds.length && !filters.waterNeeds.includes(product.waterNeeds)) {
     return false
   }
+  if (
+    filters.priceRange.length &&
+    !filters.priceRange.some((code) => matchesPriceRange(product.price, code))
+  ) {
+    return false
+  }
+  if (filters.saleStatus.includes('on-sale') && !product.saleTag && !product.compareAt) {
+    return false
+  }
   return true
 }
 
@@ -49,6 +79,8 @@ function createEmptyFilters() {
     potType: [],
     lightLevel: [],
     waterNeeds: [],
+    priceRange: [],
+    saleStatus: [],
   }
 }
 
@@ -61,6 +93,10 @@ export const useCatalogStore = defineStore('catalog', () => {
   const visibleLimit = ref(PLP_PAGE_SIZE)
   const recentlyViewedIds = ref(['c-peace-lily', 'p-monstera', 'c-money-tree'])
 
+  const collectionList = computed(() => collections)
+  const filterGroupList = computed(() => extendedFilterGroups)
+  const sortOptionList = computed(() => sortOptions)
+
   const activeCollection = computed(
     () => collections.find((c) => c.slug === activeCollectionSlug.value) || collections[0],
   )
@@ -69,15 +105,20 @@ export const useCatalogStore = defineStore('catalog', () => {
     catalogProducts.filter((p) => p.collections.includes(activeCollection.value.slug)),
   )
 
-  const filteredProducts = computed(() => {
+  const searchMatchedProducts = computed(() => {
     const q = searchFilter.value.trim().toLowerCase()
-    return collectionProducts.value.filter((p) => {
-      if (q && !p.name.toLowerCase().includes(q) && !p.botanicalName.toLowerCase().includes(q)) {
-        return false
-      }
-      return matchesFacets(p, selectedFilters.value)
-    })
+    if (!q) return collectionProducts.value
+    return collectionProducts.value.filter(
+      (p) =>
+        p.name.toLowerCase().includes(q) ||
+        p.botanicalName.toLowerCase().includes(q) ||
+        (p.aka && p.aka.toLowerCase().includes(q)),
+    )
   })
+
+  const filteredProducts = computed(() =>
+    searchMatchedProducts.value.filter((p) => matchesFacets(p, selectedFilters.value)),
+  )
 
   const collectionCounts = computed(() => {
     const map = {}
@@ -113,15 +154,16 @@ export const useCatalogStore = defineStore('catalog', () => {
   const visibleProducts = computed(() => sortedProducts.value.slice(0, visibleLimit.value))
   const hasMore = computed(() => visibleLimit.value < sortedProducts.value.length)
 
+  // Dynamically cross-count each facet option against all OTHER active filters (Lively Root / Shopify behavior).
   const facetCounts = computed(() => {
-    const base = collectionProducts.value
+    const base = searchMatchedProducts.value
     const counts = {}
-    for (const group of filterGroups) {
+    for (const group of extendedFilterGroups) {
       counts[group.key] = {}
+      const otherFilters = { ...selectedFilters.value, [group.key]: [] }
       for (const option of group.options) {
-        counts[group.key][option] = base.filter((p) =>
-          matchesFacets(p, { ...createEmptyFilters(), [group.key]: [option] }),
-        ).length
+        const probe = { ...otherFilters, [group.key]: [option] }
+        counts[group.key][option] = base.filter((p) => matchesFacets(p, probe)).length
       }
     }
     return counts
@@ -129,7 +171,7 @@ export const useCatalogStore = defineStore('catalog', () => {
 
   const activeFilterChips = computed(() => {
     const chips = []
-    for (const group of filterGroups) {
+    for (const group of extendedFilterGroups) {
       for (const value of selectedFilters.value[group.key]) {
         chips.push({ key: group.key, groupLabel: group.label, value })
       }
@@ -186,9 +228,9 @@ export const useCatalogStore = defineStore('catalog', () => {
   }
 
   return {
-    collections,
-    filterGroups,
-    sortOptions,
+    collections: collectionList,
+    filterGroups: filterGroupList,
+    sortOptions: sortOptionList,
     activeCollectionSlug,
     activeCollection,
     searchFilter,

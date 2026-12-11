@@ -150,7 +150,12 @@ export const useShopStore = defineStore('shop', () => {
     const displayName = rawName.replace(/\b\w/g, (c) => c.toUpperCase())
     user.value = {
       name: displayName || 'Plant Lover',
+      phone: '0912 345 678',
       email: cleanEmail,
+      address: '123 Nguyen Hue, District 1, Ho Chi Minh City',
+      memberSince: 'Nov 2026',
+      birthday: '',
+      verified: true,
       tier: 'Garden Club Member',
       rootsPoints: 240,
     }
@@ -158,20 +163,69 @@ export const useShopStore = defineStore('shop', () => {
     return true
   }
 
-  function register(name, email, password) {
-    const cleanName = (name || '').trim()
-    const cleanEmail = (email || '').trim()
-    if (!cleanName || !cleanEmail.includes('@') || (password || '').length < 6) {
-      showToast('Enter your name, valid email, and password (6+ chars)')
+  function register(payloadOrName, emailArg, passwordArg) {
+    const payload =
+      typeof payloadOrName === 'object' && payloadOrName !== null
+        ? payloadOrName
+        : { name: payloadOrName, email: emailArg, password: passwordArg }
+
+    const cleanName = (payload.name || '').trim()
+    const cleanEmail = (payload.email || '').trim()
+    const cleanPhone = (payload.phone || '').trim()
+    const cleanReferral = (payload.referralCode || '').trim().toUpperCase()
+    const password = payload.password || ''
+
+    if (cleanName.length < 2 || !cleanEmail.includes('@') || password.length < 6) {
+      showToast('Please complete all required registration fields')
       return false
     }
+
+    const bonusRoots = cleanReferral ? 150 : 100
     user.value = {
       name: cleanName,
+      phone: cleanPhone,
       email: cleanEmail,
+      address: '',
+      memberSince: 'Dec 2026',
+      birthday: payload.birthday || '',
+      referralCode: cleanReferral,
+      marketingOptIn: Boolean(payload.marketingOptIn),
+      verified: true,
       tier: 'Seedling Member',
-      rootsPoints: 100,
+      rootsPoints: bonusRoots,
     }
-    showToast(`Welcome to potolife, ${cleanName}! (+100 bonus Roots)`)
+    showToast(`Welcome to potolife, ${cleanName}! (+${bonusRoots} bonus Roots)`)
+    return true
+  }
+
+  function socialLogin(provider) {
+    const isGoogle = provider === 'google'
+    user.value = {
+      name: isGoogle ? 'Minh Anh Nguyen' : 'Lan Anh Tran',
+      phone: isGoogle ? '0938 612 409' : '0909 541 288',
+      email: isGoogle ? 'minhanh.nguyen@gmail.com' : 'lananh.tran@facebook.com',
+      address: '45 Le Loi, District 1, Ho Chi Minh City',
+      memberSince: 'Dec 2026',
+      birthday: '',
+      verified: true,
+      provider,
+      tier: 'Garden Club Member',
+      rootsPoints: 150,
+    }
+    showToast(`Signed in with ${isGoogle ? 'Google' : 'Facebook'}!`)
+    return true
+  }
+
+  function updateProfile(updates) {
+    if (!user.value) return false
+    const nextName = (updates.name ?? user.value.name ?? '').trim()
+    if (nextName.length < 2) return false
+    user.value = {
+      ...user.value,
+      name: nextName,
+      phone: (updates.phone ?? user.value.phone ?? '').trim(),
+      address: (updates.address ?? user.value.address ?? '').trim(),
+    }
     return true
   }
 
@@ -217,6 +271,8 @@ export const useShopStore = defineStore('shop', () => {
     subscribeNewsletter,
     login,
     register,
+    socialLogin,
+    updateProfile,
     logout,
     resetPassword,
     showToast,

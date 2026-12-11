@@ -26,9 +26,9 @@ const { recentlyViewedProducts } = storeToRefs(catalogStore)
 <template>
   <main class="bg-cream text-forest min-h-screen py-12">
     <div class="mx-auto max-w-[1360px] px-4 sm:px-8 lg:px-10">
-      <div class="flex items-baseline justify-between mb-8">
-        <h1 class="font-display font-normal text-4xl">{{ t('cart.yourCart') }}</h1>
-        <RouterLink to="/collections/all-plants" class="text-sm underline underline-offset-4 hover:text-terracotta-dark">
+      <div class="flex flex-wrap items-baseline justify-between gap-3 mb-8">
+        <h1 class="font-display font-normal text-3xl sm:text-4xl">{{ t('cart.yourCart') }}</h1>
+        <RouterLink to="/collections/all-plants" class="text-sm underline underline-offset-4 hover:text-terracotta-dark whitespace-nowrap">
           {{ t('cart.continueShopping') }}
         </RouterLink>
       </div>
@@ -49,17 +49,17 @@ const { recentlyViewedProducts } = storeToRefs(catalogStore)
       <div v-else class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
         <!-- Left Column: Items & Upsells -->
         <div class="lg:col-span-8 space-y-8">
-          <div class="divide-y divide-border-warm rounded-2xl bg-sand/55 border border-border-warm p-6">
-            <div v-for="item in cartItems" :key="item.lineKey" class="py-5 first:pt-0 last:pb-0 flex gap-5">
+          <div class="divide-y divide-border-warm rounded-2xl bg-sand/55 border border-border-warm p-4 sm:p-6">
+            <div v-for="item in cartItems" :key="item.lineKey" class="py-5 first:pt-0 last:pb-0 flex gap-3.5 sm:gap-5">
               <RouterLink
                 :to="`/products/${item.slug || 'split-leaf-philodendron'}`"
-                class="w-24 h-24 rounded-xl overflow-hidden bg-cream shrink-0 block"
+                class="w-20 h-20 sm:w-24 sm:h-24 rounded-xl overflow-hidden bg-cream shrink-0 block"
               >
                 <PlantArt :art="item.art" :alt="item.name" />
               </RouterLink>
 
-              <div class="flex-1 flex flex-col sm:flex-row justify-between gap-4">
-                <div>
+              <div class="flex-1 min-w-0 flex flex-col sm:flex-row justify-between gap-3 sm:gap-4">
+                <div class="min-w-0">
                   <RouterLink
                     :to="`/products/${item.slug || 'split-leaf-philodendron'}`"
                     class="text-base font-medium hover:text-terracotta-dark"
@@ -76,7 +76,7 @@ const { recentlyViewedProducts } = storeToRefs(catalogStore)
                   </button>
                 </div>
 
-                <div class="flex sm:flex-col items-center sm:items-end justify-between">
+                <div class="flex sm:flex-col items-center sm:items-end justify-between gap-3 shrink-0">
                   <div class="inline-flex items-center rounded-full border border-border-warm bg-white h-8">
                     <button
                       type="button"
@@ -95,7 +95,7 @@ const { recentlyViewedProducts } = storeToRefs(catalogStore)
                     </button>
                   </div>
 
-                  <div class="text-sm mt-2">
+                  <div class="text-sm mt-0 sm:mt-2">
                     <span v-if="item.compareAt" class="text-xs line-through text-forest/45 mr-2">
                       ${{ (item.compareAt * item.qty).toFixed(2) }}
                     </span>
@@ -113,22 +113,24 @@ const { recentlyViewedProducts } = storeToRefs(catalogStore)
               <div
                 v-for="up in cartUpsells"
                 :key="up.id"
-                class="rounded-2xl bg-sand p-4 flex items-center gap-3.5"
+                class="rounded-2xl bg-sand p-3.5 sm:p-4 flex flex-row sm:flex-col items-center sm:items-stretch justify-between gap-3.5"
               >
-                <div class="w-16 h-16 rounded-xl overflow-hidden bg-cream shrink-0">
+                <div class="w-16 h-16 sm:w-full sm:h-auto sm:aspect-[4/3] rounded-xl overflow-hidden bg-cream shrink-0">
                   <PlantArt :art="up.art" :alt="up.name" />
                 </div>
-                <div class="min-w-0 flex-1">
-                  <p class="text-xs font-medium leading-snug">{{ up.name }}</p>
-                  <p class="text-xs font-semibold mt-1">${{ up.price.toFixed(2) }}</p>
+                <div class="min-w-0 flex-1 flex flex-col justify-between gap-2">
+                  <p class="text-xs sm:text-sm font-medium leading-snug text-forest">{{ up.name }}</p>
+                  <div class="flex items-center justify-between gap-2 pt-1">
+                    <span class="text-xs sm:text-sm font-semibold text-forest">${{ up.price.toFixed(2) }}</span>
+                    <button
+                      type="button"
+                      class="rounded-full bg-forest text-cream px-3.5 py-1 text-xs font-semibold hover:bg-terracotta-dark cursor-pointer shrink-0 transition-colors"
+                      @click="shopStore.addToCart(up, { size: 'One Size', potStyle: up.category, potColor: 'Standard', price: up.price })"
+                    >
+                      {{ t('product.add') }}
+                    </button>
+                  </div>
                 </div>
-                <button
-                  type="button"
-                  class="rounded-full bg-forest text-cream px-3 py-1 text-xs font-semibold hover:bg-terracotta-dark cursor-pointer"
-                  @click="shopStore.addToCart(up, { size: 'One Size', potStyle: up.category, potColor: 'Standard', price: up.price })"
-                >
-                  {{ t('product.add') }}
-                </button>
               </div>
             </div>
           </div>
@@ -205,7 +207,7 @@ const { recentlyViewedProducts } = storeToRefs(catalogStore)
       <!-- Recently Viewed -->
       <section class="mt-16 pt-12 border-t border-border-warm">
         <h2 class="font-display text-3xl mb-8">{{ t('pdp.recentlyViewed') }}</h2>
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-5">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-5">
           <ProductCard v-for="rel in recentlyViewedProducts.slice(0, 4)" :key="rel.id" :product="rel" />
         </div>
       </section>

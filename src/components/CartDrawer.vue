@@ -147,7 +147,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown))
 
                 <p class="text-xs text-forest/65 mt-0.5">{{ item.variantLabel }}</p>
 
-                <div class="flex items-center justify-between mt-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2 mt-2.5">
                   <!-- Quantity Stepper -->
                   <div class="inline-flex items-center rounded-full border border-border-warm bg-white h-7">
                     <button
@@ -206,11 +206,11 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown))
           <!-- Upsells: Goes Great With -->
           <div class="pt-1">
             <p class="text-xs font-semibold text-forest mb-2.5">{{ t('cart.goesGreatWith') }}</p>
-            <div class="grid grid-cols-3 gap-2.5">
+            <div class="flex overflow-x-auto no-scrollbar gap-2.5 sm:grid sm:grid-cols-3">
               <div
                 v-for="up in cartUpsells"
                 :key="up.id"
-                class="rounded-xl bg-sand p-2 flex flex-col justify-between gap-2"
+                class="w-36 shrink-0 sm:w-auto rounded-xl bg-sand p-2 flex flex-col justify-between gap-2"
               >
                 <div class="aspect-square rounded-lg overflow-hidden bg-cream/60">
                   <PlantArt :art="up.art" :alt="up.name" />
@@ -254,7 +254,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown))
                 <p class="text-[12px] font-semibold text-forest/75">
                   {{ t('cart.giftCardTitle') }}
                 </p>
-                <div class="grid grid-cols-2 gap-2">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <input
                     v-model="giftNote.to"
                     type="text"

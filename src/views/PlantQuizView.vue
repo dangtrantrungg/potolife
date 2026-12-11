@@ -191,7 +191,7 @@ function restartQuiz() {
         </div>
 
         <!-- Step 6: Lead Gate / Finish -->
-        <div v-else class="max-w-xl mx-auto rounded-2xl bg-sand/65 border border-border-warm p-8 space-y-5">
+        <div v-else class="max-w-xl mx-auto rounded-2xl bg-sand/65 border border-border-warm p-5 sm:p-8 space-y-5">
           <h2 class="font-display text-3xl text-center">Last step before you can see the results!</h2>
           <p class="text-sm font-light text-forest/75 text-center">
             Optional: enter your name &amp; email to save your matches (or click directly below to preview).
@@ -237,7 +237,7 @@ function restartQuiz() {
           </p>
         </div>
 
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-5">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-5">
           <ProductCard v-for="plant in matchedPlants" :key="plant.id" :product="plant" />
         </div>
 

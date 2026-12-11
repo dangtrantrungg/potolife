@@ -27,13 +27,13 @@ function collectionPath(id) {
 
 <template>
   <section class="reveal-section mx-auto max-w-[1360px] px-4 sm:px-8 lg:px-10 py-12 lg:py-[60px]">
-    <div class="flex items-end justify-between mb-8 lg:mb-10">
-      <h2 class="font-display font-normal text-3xl sm:text-[38px] text-forest">
+    <div class="flex flex-wrap items-end justify-between gap-x-4 gap-y-2 mb-7 lg:mb-10">
+      <h2 class="font-display font-normal text-2xl sm:text-[38px] text-forest">
         {{ title }}
       </h2>
       <RouterLink
         to="/collections/all-plants"
-        class="text-xs sm:text-sm font-medium text-forest underline underline-offset-4 hover:text-terracotta-dark transition-colors"
+        class="text-xs sm:text-sm font-medium text-forest underline underline-offset-4 hover:text-terracotta-dark transition-colors whitespace-nowrap shrink-0"
       >
         {{ t('nav.shopAllPlants') }} &rarr;
       </RouterLink>
@@ -46,9 +46,16 @@ function collectionPath(id) {
         :to="collectionPath(cat.id)"
         class="group flex flex-col items-center text-center"
       >
-        <div class="w-full aspect-[4/5] rounded-2xl overflow-hidden bg-sand mb-3 shadow-xs">
-          <div class="h-full w-full transition-transform duration-500 ease-out group-hover:scale-105">
+        <div class="relative w-full aspect-[4/5] rounded-2xl overflow-hidden bg-sand mb-3 shadow-xs">
+          <div class="h-full w-full transition-transform duration-500 ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:transform-none">
             <PlantArt :art="cat.art" :alt="cat.label" />
+          </div>
+          <div
+            v-if="cat.hoverArt && cat.hoverArt !== cat.art"
+            aria-hidden="true"
+            class="absolute inset-0 opacity-0 scale-[1.04] transition-all duration-500 ease-out group-hover:opacity-100 group-hover:scale-100 group-focus-within:opacity-100 group-focus-within:scale-100 motion-reduce:transition-none motion-reduce:transform-none"
+          >
+            <PlantArt :art="cat.hoverArt" :alt="`${cat.label} alternate view`" />
           </div>
         </div>
         <span class="text-sm font-medium text-forest group-hover:text-terracotta-dark transition-colors">

@@ -57,7 +57,7 @@ function addSubscription() {
 
     <!-- 5 Subscription Plans Grid -->
     <section class="mx-auto max-w-[1360px] px-4 sm:px-8 lg:px-10 py-12">
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5 mb-14">
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5 sm:gap-5 mb-14">
         <button
           v-for="plan in subscriptionPlans"
           :key="plan.id"
@@ -84,7 +84,7 @@ function addSubscription() {
       </div>
 
       <!-- Featured Plan Buy Box -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center rounded-2xl bg-sand/60 border border-border-warm p-6 sm:p-10 mb-14">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center rounded-2xl bg-sand/60 border border-border-warm p-5 sm:p-10 mb-14">
         <div class="lg:col-span-5 aspect-square rounded-2xl overflow-hidden bg-cream">
           <PlantArt :art="activePlan.art" :alt="activePlan.name" />
         </div>
@@ -124,7 +124,7 @@ function addSubscription() {
 
           <button
             type="button"
-            class="rounded-full bg-terracotta hover:bg-terracotta-dark text-cream px-9 py-3.5 text-sm font-semibold transition-all hover:-translate-y-0.5 cursor-pointer"
+            class="w-full sm:w-auto rounded-full bg-terracotta hover:bg-terracotta-dark text-cream px-8 sm:px-9 py-3.5 text-sm font-semibold transition-all hover:-translate-y-0.5 cursor-pointer"
             @click="addSubscription"
           >
             Add subscription to cart &mdash; ${{ activePlan.firstBoxPrice.toFixed(2) }}
@@ -150,15 +150,15 @@ function addSubscription() {
       <!-- FAQs -->
       <div class="max-w-3xl mx-auto">
         <h2 class="font-display text-3xl text-center mb-6">Subscription FAQs</h2>
-        <div class="divide-y divide-border-warm rounded-2xl bg-sand/50 border border-border-warm p-6">
+        <div class="divide-y divide-border-warm rounded-2xl bg-sand/50 border border-border-warm p-4 sm:p-6">
           <div v-for="(faq, idx) in subscriptionFaqs" :key="faq.q" class="py-3.5 first:pt-0 last:pb-0">
             <button
               type="button"
-              class="w-full flex items-center justify-between text-left text-sm font-semibold cursor-pointer"
+              class="w-full flex items-center justify-between gap-4 text-left text-sm font-semibold cursor-pointer"
               @click="openFaq = openFaq === idx ? -1 : idx"
             >
               <span>{{ faq.q }}</span>
-              <span class="text-lg">{{ openFaq === idx ? '−' : '+' }}</span>
+              <span class="text-lg shrink-0">{{ openFaq === idx ? '−' : '+' }}</span>
             </button>
             <p v-show="openFaq === idx" class="mt-2 text-sm font-light text-forest/80">{{ faq.a }}</p>
           </div>

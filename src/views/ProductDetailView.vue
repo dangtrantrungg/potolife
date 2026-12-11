@@ -7,6 +7,7 @@ import { useShopStore } from '@/stores/shop'
 import { useI18n } from '@/composables/useI18n'
 import { potStyles } from '@/data/catalogData'
 import PlantArt from '@/components/PlantArt.vue'
+import ProductGallery from '@/components/ProductGallery.vue'
 import ProductCard from '@/components/ProductCard.vue'
 import SizeChartModal from '@/components/SizeChartModal.vue'
 import ProductReviews from '@/components/ProductReviews.vue'
@@ -93,7 +94,7 @@ watch(
 <template>
   <main class="bg-cream text-forest min-h-screen">
     <!-- Breadcrumb -->
-    <nav class="mx-auto max-w-[1360px] px-4 sm:px-8 lg:px-10 pt-6 pb-3 text-xs text-forest/65 flex items-center gap-2">
+    <nav class="mx-auto max-w-[1360px] px-4 sm:px-8 lg:px-10 pt-6 pb-3 text-xs text-forest/65 flex flex-wrap items-center gap-x-2 gap-y-1">
       <RouterLink to="/" class="hover:text-forest">{{ t('pdp.home') }}</RouterLink>
       <span>&rsaquo;</span>
       <RouterLink to="/collections/all-plants" class="hover:text-forest">{{ t('pdp.allPlants') }}</RouterLink>
@@ -103,57 +104,14 @@ watch(
 
     <!-- Main 2-Column PDP -->
     <section class="mx-auto max-w-[1360px] px-4 sm:px-8 lg:px-10 py-6 grid grid-cols-1 lg:grid-cols-12 gap-10">
-      <!-- Left: 7 Vertical Thumbnails + Main Viewer -->
-      <div class="lg:col-span-7 flex flex-col-reverse sm:flex-row gap-4">
-        <div class="flex sm:flex-col gap-2.5 overflow-x-auto sm:w-20 shrink-0">
-          <button
-            v-for="(slide, idx) in product.gallery"
-            :key="slide.id"
-            type="button"
-            class="w-16 sm:w-full aspect-square rounded-lg overflow-hidden bg-sand border-2 transition-all cursor-pointer shrink-0"
-            :class="idx === activeSlideIdx ? 'border-forest' : 'border-transparent opacity-70 hover:opacity-100'"
-            @click="activeSlideIdx = idx"
-          >
-            <PlantArt :art="slide.art" :alt="slide.label" />
-          </button>
-        </div>
-
-        <div class="relative flex-1 aspect-square rounded-2xl overflow-hidden bg-sand">
-          <Transition
-            mode="out-in"
-            enter-active-class="transition duration-300 ease-out"
-            enter-from-class="opacity-0 scale-[0.98]"
-            enter-to-class="opacity-100 scale-100"
-          >
-            <PlantArt
-              :key="`${product.id}-${activeSlideIdx}`"
-              :art="product.gallery[activeSlideIdx].art"
-              :alt="product.gallery[activeSlideIdx].label"
-            />
-          </Transition>
-
-          <button
-            type="button"
-            aria-label="Previous image"
-            class="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-cream/85 hover:bg-cream flex items-center justify-center shadow cursor-pointer"
-            @click="activeSlideIdx = (activeSlideIdx - 1 + product.gallery.length) % product.gallery.length"
-          >
-            &lsaquo;
-          </button>
-          <button
-            type="button"
-            aria-label="Next image"
-            class="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-cream/85 hover:bg-cream flex items-center justify-center shadow cursor-pointer"
-            @click="activeSlideIdx = (activeSlideIdx + 1) % product.gallery.length"
-          >
-            &rsaquo;
-          </button>
-
-          <span class="absolute bottom-3 left-3 rounded-full bg-cream/90 px-3 py-1 text-[12px] font-medium">
-            {{ product.gallery[activeSlideIdx].label }}
-          </span>
-        </div>
-      </div>
+      <!-- Left: 7 Vertical Thumbnails + Main Viewer with Hover & Fullscreen Zoom -->
+      <ProductGallery
+        v-model="activeSlideIdx"
+        :gallery="product.gallery"
+        :product-id="product.id"
+        :product-name="product.name"
+        :botanical-name="product.botanicalName"
+      />
 
       <!-- Right: Purchase Box -->
       <div class="lg:col-span-5 space-y-5">
@@ -195,7 +153,7 @@ watch(
               ${{ unitCompareAt.toFixed(2) }}
             </span>
             <span class="text-2xl font-semibold text-forest">${{ unitPrice.toFixed(2) }}</span>
-            <a href="#pdp-reviews" class="ml-auto flex items-center gap-1 text-xs hover:underline">
+            <a href="#pdp-reviews" class="sm:ml-auto flex items-center gap-1 text-xs hover:underline">
               <span class="text-terracotta">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
               <span>({{ product.reviews }} {{ t('pdp.reviewsWord') }})</span>
             </a>
@@ -208,11 +166,11 @@ watch(
 
         <!-- Size Selector -->
         <div>
-          <div class="flex items-center justify-between text-xs mb-2">
+          <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs mb-2">
             <span><strong>{{ t('pdp.sizeLabel') }}:</strong> {{ selectedSizeObj.name }} ({{ selectedSizeObj.potDiameter }} {{ t('pdp.pot') }} &middot; {{ selectedSizeObj.height }})</span>
             <button
               type="button"
-              class="underline text-forest/75 hover:text-forest cursor-pointer"
+              class="underline text-forest/75 hover:text-forest cursor-pointer shrink-0"
               @click="sizeChartOpen = true"
             >
               {{ t('pdp.sizeChart') }}
@@ -246,7 +204,7 @@ watch(
               :key="pot.id"
               type="button"
               :disabled="!pot.unlocked"
-              class="relative rounded-xl border px-3 py-2.5 text-xs font-medium transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+              class="relative rounded-xl border px-2 sm:px-3 pt-3 pb-2.5 sm:py-2.5 text-[11px] sm:text-xs leading-tight font-medium transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
               :class="
                 selectedPotId === pot.id
                   ? 'bg-forest text-cream border-forest'
@@ -330,17 +288,17 @@ watch(
           </div>
         </div>
 
-        <div class="lg:col-span-8 divide-y divide-border-warm rounded-2xl bg-cream p-6 border border-border-warm">
+        <div class="lg:col-span-8 divide-y divide-border-warm rounded-2xl bg-cream p-4 sm:p-6 border border-border-warm">
           <div v-for="item in product.careGuide" :key="item.key" class="py-3.5 first:pt-0 last:pb-0">
             <button
               type="button"
-              class="w-full flex items-center justify-between text-left cursor-pointer"
+              class="w-full flex items-center justify-between gap-3 text-left cursor-pointer"
               @click="openCareKey = openCareKey === item.key ? '' : item.key"
             >
-              <span class="text-sm font-semibold text-forest">{{ item.key }}</span>
-              <span class="text-xs text-forest/65 flex items-center gap-3">
-                <span>{{ item.summary }}</span>
-                <span class="text-base">{{ openCareKey === item.key ? '−' : '+' }}</span>
+              <span class="text-sm font-semibold text-forest shrink-0">{{ item.key }}</span>
+              <span class="text-xs text-forest/65 flex items-center gap-2 sm:gap-3 text-right min-w-0">
+                <span class="truncate">{{ item.summary }}</span>
+                <span class="text-base shrink-0">{{ openCareKey === item.key ? '−' : '+' }}</span>
               </span>
             </button>
             <p v-show="openCareKey === item.key" class="mt-2 text-sm font-light text-forest/80">
@@ -354,7 +312,7 @@ watch(
     <!-- Recently Viewed -->
     <section id="pdp-related" class="mx-auto max-w-[1360px] px-4 sm:px-8 lg:px-10 py-14">
       <h2 class="font-display font-normal text-3xl text-forest mb-8">{{ t('pdp.recentlyViewed') }}</h2>
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-5">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-5">
         <ProductCard v-for="rel in recentlyViewedProducts.slice(0, 4)" :key="rel.id" :product="rel" />
       </div>
     </section>

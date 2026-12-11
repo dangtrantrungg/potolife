@@ -31,7 +31,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <section id="top" class="relative h-[400px] sm:h-[440px] lg:h-[460px] w-full overflow-hidden bg-forest">
+  <section id="top" class="relative h-[420px] sm:h-[440px] lg:h-[460px] w-full overflow-hidden bg-forest">
     <Transition
       mode="out-in"
       enter-active-class="transition duration-700 ease-out"
@@ -49,18 +49,18 @@ onUnmounted(() => {
         <div class="absolute inset-0 bg-gradient-to-b from-black/20 via-black/25 to-black/40" />
 
         <!-- Centered Hero Copy -->
-        <div class="relative z-10 h-full mx-auto max-w-3xl px-6 flex flex-col items-center justify-center text-center text-cream">
-          <span class="text-[12px] sm:text-xs font-semibold tracking-[0.2em] uppercase text-cream/90 mb-3">
+        <div class="relative z-10 h-full mx-auto max-w-3xl px-5 sm:px-16 pb-10 pt-6 flex flex-col items-center justify-center text-center text-cream">
+          <span class="text-[11px] sm:text-xs font-semibold tracking-[0.2em] uppercase text-cream/90 mb-2.5 sm:mb-3">
             {{ localizedSlide.eyebrow }}
           </span>
-          <h1 class="font-display font-normal text-4xl sm:text-5xl lg:text-[54px] leading-[1.08] tracking-tight mb-4">
+          <h1 class="font-display font-normal text-3xl sm:text-5xl lg:text-[54px] leading-[1.08] tracking-tight mb-3 sm:mb-4">
             {{ localizedSlide.title }}
           </h1>
-          <p class="max-w-xl text-sm sm:text-base font-light text-cream/90 mb-7">
+          <p class="max-w-xl text-sm sm:text-base font-light text-cream/90 mb-6 sm:mb-7">
             {{ localizedSlide.subtitle }}
           </p>
 
-          <div class="flex flex-wrap items-center justify-center gap-4">
+          <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
             <RouterLink
               :to="heroSlides[activeIndex].ctaVariant === 'berry' ? '/collections/holiday' : '/collections/all-plants'"
               class="rounded-full px-8 py-3 text-xs sm:text-sm font-semibold tracking-wide transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md"

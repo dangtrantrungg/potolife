@@ -108,7 +108,7 @@ export const sortOptions = [
 
 export const plpViewModes = [
   { id: 'large', label: 'Large', colsClass: 'grid-cols-1 sm:grid-cols-2' },
-  { id: 'small', label: 'Small', colsClass: 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3' },
+  { id: 'small', label: 'Small', colsClass: 'grid-cols-2 md:grid-cols-3' },
   { id: 'list', label: 'List', colsClass: 'grid-cols-1' },
 ]
 
@@ -198,6 +198,27 @@ function buildGallery(art, name) {
   ]
 }
 
+const DEFAULT_HOVER_ART = {
+  monstera: 'hero-living',
+  ficus: 'hero-living',
+  patio: 'hero-holiday',
+  snake: 'bamboo-pot',
+  calathea: 'living-room',
+  airplant: 'bamboo-pot',
+  poinsettia: 'hero-holiday',
+  succulent: 'bamboo-pot',
+  pine: 'hero-living',
+  bromeliad: 'living-room',
+  orchid: 'orchid-white',
+  'orchid-white': 'orchid',
+  'orchid-spotted': 'living-room',
+  'living-room': 'orchid',
+  'pearl-pot': 'pearl-vase',
+  'pearl-vase': 'pearl-pot',
+  'bamboo-pot': 'unboxing',
+  'gift-box': 'unboxing',
+}
+
 function createProduct({
   id,
   slug,
@@ -217,6 +238,7 @@ function createProduct({
   lightLevel = 'Bright Indirect',
   waterNeeds = 'Medium',
   art,
+  hoverArt = null,
   collections: colSlugs = ['all-plants'],
   unavailableSizes = [],
   homeGroup = null,
@@ -247,6 +269,7 @@ function createProduct({
     lightLevel,
     waterNeeds,
     art,
+    hoverArt: hoverArt || DEFAULT_HOVER_ART[art] || 'living-room',
     collections: [...new Set(['all-plants', ...colSlugs])],
     homeGroup,
     createdAt,

@@ -19,15 +19,15 @@ const activeReview = ref(1)
           {{ t('home.customerSay') }}
         </h2>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 lg:gap-6 items-stretch lg:items-center">
           <button
             v-for="(item, idx) in testimonials"
             :key="item.id"
             type="button"
-            class="text-left rounded-2xl p-6 sm:p-8 transition-all duration-400 cursor-pointer border"
+            class="text-left rounded-2xl p-5 sm:p-7 transition-all duration-400 cursor-pointer border"
             :class="
               idx === activeReview
-                ? 'bg-cream border-border-warm shadow-lg md:-translate-y-2 md:scale-[1.03]'
+                ? 'bg-cream border-border-warm shadow-lg lg:-translate-y-2 lg:scale-[1.03]'
                 : 'bg-cream/65 border-transparent hover:bg-cream/90'
             "
             @click="activeReview = idx"
@@ -38,12 +38,12 @@ const activeReview = ref(1)
             <p class="text-base font-light text-forest leading-relaxed mb-6">
               &ldquo;{{ item.quote }}&rdquo;
             </p>
-            <div class="pt-4 border-t border-border-warm flex items-center justify-between text-xs">
-              <div>
+            <div class="pt-4 border-t border-border-warm flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="min-w-0">
                 <p class="font-semibold text-forest">{{ item.author }}</p>
                 <p class="text-forest/60">{{ item.location }}</p>
               </div>
-              <span class="rounded-full bg-sand px-3 py-1 text-[12px] font-medium text-forest/80">
+              <span class="rounded-full bg-sand px-3 py-1 text-[11px] sm:text-[12px] font-medium text-forest/80 max-w-full truncate">
                 {{ item.plant }}
               </span>
             </div>
@@ -67,11 +67,11 @@ const activeReview = ref(1)
 
     <!-- Section 18: Editorial Blog — From the journal -->
     <section id="journal" class="reveal-section mx-auto max-w-[1360px] px-4 sm:px-8 lg:px-10 py-14 lg:py-[68px]">
-      <div class="flex items-end justify-between mb-8 lg:mb-10">
-        <h2 class="font-display font-normal text-3xl sm:text-[38px] text-forest">{{ t('home.fromJournal') }}</h2>
+      <div class="flex flex-wrap items-end justify-between gap-x-4 gap-y-2 mb-8 lg:mb-10">
+        <h2 class="font-display font-normal text-2xl sm:text-[38px] text-forest">{{ t('home.fromJournal') }}</h2>
         <RouterLink
           to="/journal"
-          class="text-xs sm:text-sm font-medium text-forest underline underline-offset-4 hover:text-terracotta-dark transition-colors"
+          class="text-xs sm:text-sm font-medium text-forest underline underline-offset-4 hover:text-terracotta-dark transition-colors whitespace-nowrap shrink-0"
         >
           {{ t('home.viewAll') }}
         </RouterLink>

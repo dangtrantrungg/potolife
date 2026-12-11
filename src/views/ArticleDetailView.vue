@@ -28,9 +28,9 @@ const relatedArticles = computed(() =>
 <template>
   <main class="bg-cream text-forest min-h-screen">
     <!-- Sticky Sub-Bar -->
-    <div class="bg-sand/85 border-b border-border-warm px-4 sm:px-8 py-2.5 text-xs flex items-center justify-between">
-      <span class="truncate font-medium">Plant Care &mdash; {{ article.title }}</span>
-      <a href="#article-signup" class="shrink-0 font-semibold text-berry hover:underline ml-4">
+    <div class="bg-sand/85 border-b border-border-warm px-4 sm:px-8 py-2.5 text-xs flex items-center justify-between gap-3">
+      <span class="min-w-0 truncate font-medium">Plant Care &mdash; {{ article.title }}</span>
+      <a href="#article-signup" class="shrink-0 font-semibold text-berry hover:underline">
         15% off when you sign up
       </a>
     </div>
@@ -116,8 +116,8 @@ const relatedArticles = computed(() =>
       </div>
 
       <!-- Mid-Article 15% Off Signup -->
-      <div id="article-signup" class="rounded-2xl bg-forest text-cream p-7 text-center space-y-4">
-        <h3 class="font-display text-3xl">Get 15% Off Your First Plant</h3>
+      <div id="article-signup" class="rounded-2xl bg-forest text-cream p-5 sm:p-7 text-center space-y-4">
+        <h3 class="font-display text-2xl sm:text-3xl">Get 15% Off Your First Plant</h3>
         <form
           class="max-w-md mx-auto flex"
           @submit.prevent="shopStore.subscribeNewsletter(promoEmail); promoEmail = ''"
@@ -127,9 +127,9 @@ const relatedArticles = computed(() =>
             type="email"
             required
             placeholder="Enter your email"
-            class="flex-1 h-10 rounded-l-full bg-white text-forest px-4 text-xs focus:outline-none"
+            class="flex-1 min-w-0 h-10 rounded-l-full bg-white text-forest px-4 text-xs focus:outline-none"
           />
-          <button type="submit" class="h-10 rounded-r-full bg-terracotta px-5 text-xs font-semibold cursor-pointer">
+          <button type="submit" class="h-10 rounded-r-full bg-terracotta px-4 sm:px-5 text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0">
             Claim 15% Off
           </button>
         </form>

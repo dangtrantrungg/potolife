@@ -56,12 +56,12 @@ function placeMockOrder() {
       <!-- 2-Column Checkout Preview -->
       <div v-else class="grid grid-cols-1 lg:grid-cols-12 gap-10">
         <form class="lg:col-span-7 space-y-6" @submit.prevent="placeMockOrder">
-          <div class="flex items-baseline justify-between">
-            <h1 class="font-display text-4xl">{{ t('cart.checkoutTitle') }}</h1>
-            <RouterLink to="/cart" class="text-xs underline">{{ t('cart.backToCart') }}</RouterLink>
+          <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <h1 class="font-display text-3xl sm:text-4xl">{{ t('cart.checkoutTitle') }}</h1>
+            <RouterLink to="/cart" class="text-xs underline whitespace-nowrap">{{ t('cart.backToCart') }}</RouterLink>
           </div>
 
-          <div class="rounded-2xl bg-sand/55 border border-border-warm p-6 space-y-4">
+          <div class="rounded-2xl bg-sand/55 border border-border-warm p-4 sm:p-6 space-y-4">
             <h2 class="text-sm font-semibold text-forest">{{ t('cart.shippingDetails') }}</h2>
             <input
               v-model="shipping.fullName"
@@ -84,20 +84,20 @@ function placeMockOrder() {
               :placeholder="t('cart.addressPlaceholder')"
               class="w-full h-11 rounded-full bg-white border border-border-warm px-5 text-sm"
             />
-            <div class="grid grid-cols-2 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <input
                 v-model="shipping.city"
                 type="text"
                 required
                 :placeholder="t('cart.cityPlaceholder')"
-                class="h-11 rounded-full bg-white border border-border-warm px-5 text-sm"
+                class="min-w-0 w-full h-11 rounded-full bg-white border border-border-warm px-5 text-sm"
               />
               <input
                 v-model="shipping.zip"
                 type="text"
                 required
                 :placeholder="t('cart.zipPlaceholder')"
-                class="h-11 rounded-full bg-white border border-border-warm px-5 text-sm"
+                class="min-w-0 w-full h-11 rounded-full bg-white border border-border-warm px-5 text-sm"
               />
             </div>
           </div>
@@ -111,7 +111,7 @@ function placeMockOrder() {
         </form>
 
         <!-- Order Summary -->
-        <aside class="lg:col-span-5 rounded-2xl bg-sand p-6 border border-border-warm space-y-4 h-fit">
+        <aside class="lg:col-span-5 rounded-2xl bg-sand p-4 sm:p-6 border border-border-warm space-y-4 h-fit">
           <h2 class="font-display text-2xl">{{ t('cart.orderSummary') }}</h2>
           <div class="space-y-3 divide-y divide-border-warm">
             <div v-for="item in cartItems" :key="item.lineKey" class="pt-3 first:pt-0 flex items-center gap-3">

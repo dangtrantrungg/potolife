@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue'
-import { useRouter, RouterLink } from 'vue-router'
+import { useRoute, useRouter, RouterLink } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { useShopStore } from '@/stores/shop'
 import { useI18n } from '@/composables/useI18n'
@@ -9,15 +9,33 @@ import { catalogProducts } from '@/data/catalogData'
 import { collectionRouteForLabel } from '@/utils/collectionRoute'
 import PlantArt from './PlantArt.vue'
 import LanguageToggle from './LanguageToggle.vue'
+import AccountMenuDropdown from './AccountMenuDropdown.vue'
 
+const route = useRoute()
 const router = useRouter()
 const shopStore = useShopStore()
 const { t } = useI18n()
 const { cartCount, searchQuery, user, isLoggedIn } = storeToRefs(shopStore)
 
 const accountLabel = computed(() =>
-  isLoggedIn.value ? (user.value.name || '').trim().split(/\s+/)[0] || t('nav.account') : t('nav.account'),
+  isLoggedIn.value ? (user.value?.name || '').trim().split(/\s+/)[0] || t('nav.account') : t('nav.account'),
 )
+
+const loginLink = computed(() => {
+  const current = route.fullPath
+  if (!current || current === '/' || current.startsWith('/account/login')) {
+    return '/account/login'
+  }
+  return { path: '/account/login', query: { redirect: current } }
+})
+
+function handleMobileSignOut() {
+  mobileMenuOpen.value = false
+  shopStore.logout()
+  if (route.path.startsWith('/account')) {
+    router.push('/')
+  }
+}
 
 function navLabel(item) {
   const map = {
@@ -87,7 +105,7 @@ onUnmounted(() => {
 <template>
   <header class="sticky top-0 z-40 transition-shadow duration-300" :class="isScrolled ? 'shadow-md' : ''">
     <!-- Announcement Bar -->
-    <div class="bg-forest text-cream h-11 px-4 flex items-center justify-center relative overflow-hidden">
+    <div class="bg-forest text-cream min-h-10 py-2 px-3 sm:px-4 flex items-center justify-center relative overflow-hidden">
       <Transition
         mode="out-in"
         enter-active-class="transition duration-400 ease-out"
@@ -97,7 +115,7 @@ onUnmounted(() => {
         leave-from-class="opacity-100 translate-y-0"
         leave-to-class="opacity-0 -translate-y-2"
       >
-        <p :key="activeAnnouncement" class="text-xs sm:text-[14px] font-medium tracking-[0.06em] text-center">
+        <p :key="activeAnnouncement" class="text-[11px] sm:text-[14px] font-medium tracking-[0.05em] leading-snug text-center">
           {{ t('announcements')[activeAnnouncement] }}
         </p>
       </Transition>
@@ -107,11 +125,11 @@ onUnmounted(() => {
     <div class="bg-cream border-b border-border-warm relative" @mouseleave="scheduleCloseMega">
       <div class="mx-auto max-w-[1360px] px-4 sm:px-8 lg:px-10">
         <!-- Tier 1: Branding, Search, Account & Cart -->
-        <div class="h-[68px] flex items-center justify-between gap-4">
+        <div class="h-16 sm:h-[68px] flex items-center justify-between gap-2 sm:gap-4">
           <!-- Mobile Menu Button -->
           <button
             type="button"
-            class="lg:hidden p-2 -ml-2 text-forest hover:opacity-70 transition-opacity"
+            class="lg:hidden p-2 -ml-2 text-forest hover:opacity-70 transition-opacity shrink-0"
             aria-label="Open navigation menu"
             @click="mobileMenuOpen = !mobileMenuOpen"
           >
@@ -124,13 +142,13 @@ onUnmounted(() => {
           <!-- Wordmark -->
           <RouterLink
             to="/"
-            class="font-display font-normal text-2xl sm:text-[30px] tracking-[0.18em] text-forest uppercase whitespace-nowrap hover:opacity-80 transition-opacity"
+            class="font-display font-normal text-xl sm:text-[28px] lg:text-[30px] tracking-[0.14em] sm:tracking-[0.18em] text-forest uppercase whitespace-nowrap shrink-0 hover:opacity-80 transition-opacity"
           >
             POTOLIFE
           </RouterLink>
 
           <!-- Pill Search Bar -->
-          <div class="hidden md:block flex-1 max-w-md mx-4 relative">
+          <div class="hidden md:block flex-1 min-w-0 max-w-md mx-2 lg:mx-4 relative">
             <form class="relative flex items-center" @submit.prevent="submitSearch">
               <input
                 v-model="searchQuery"
@@ -188,31 +206,22 @@ onUnmounted(() => {
           </div>
 
           <!-- Language Toggle, Account & Cart -->
-          <div class="flex items-center gap-3.5 sm:gap-5 text-[12px] font-medium text-forest">
+          <div class="flex items-center gap-2.5 sm:gap-4 lg:gap-5 text-[12px] font-medium text-forest shrink-0">
             <LanguageToggle />
 
-            <RouterLink
-              to="/account/login"
-              :aria-label="t('nav.account')"
-              class="hidden sm:inline-flex items-center gap-1.5 uppercase tracking-[0.14em] hover:opacity-70 transition-opacity"
-            >
-              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
-                <circle cx="12" cy="8" r="4" />
-                <path stroke-linecap="round" d="M4 20c1.8-4 14.2-4 16 0" />
-              </svg>
-              <span>{{ accountLabel }}</span>
-            </RouterLink>
+            <AccountMenuDropdown @open="activeMegaTab = null" />
 
             <button
               type="button"
-              class="inline-flex items-center gap-1.5 relative uppercase tracking-[0.14em] hover:opacity-70 transition-opacity cursor-pointer"
+              :aria-label="t('nav.cart')"
+              class="inline-flex items-center gap-1.5 relative uppercase tracking-[0.14em] whitespace-nowrap hover:opacity-70 transition-opacity cursor-pointer"
               @click="shopStore.cartDrawerOpen = true"
             >
               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
                 <path d="M6 8h12l1 12H5L6 8Z" />
                 <path stroke-linecap="round" d="M9 8V6a3 3 0 0 1 6 0v2" />
               </svg>
-              <span class="hidden sm:inline">{{ t('nav.cart') }}</span>
+              <span class="hidden sm:inline md:hidden lg:inline">{{ t('nav.cart') }}</span>
               <span
                 class="inline-flex items-center justify-center min-w-4 h-4 px-1 rounded-full text-[11px] font-semibold tracking-normal transition-transform duration-200"
                 :class="cartCount > 0 ? 'bg-berry text-cream scale-105' : 'bg-sand text-forest'"
@@ -224,12 +233,12 @@ onUnmounted(() => {
         </div>
 
         <!-- Tier 2: Primary Desktop Nav -->
-        <nav class="hidden lg:flex items-center justify-center gap-6 xl:gap-8 pb-3 pt-1" aria-label="Primary navigation">
+        <nav class="hidden lg:flex items-center justify-center gap-5 xl:gap-8 pb-3 pt-1" aria-label="Primary navigation">
           <RouterLink
             v-for="item in navItems"
             :key="item.id"
             :to="collectionRouteForLabel(item.label)"
-            class="text-[12px] font-medium tracking-[0.14em] uppercase pb-1.5 border-b-2 transition-colors duration-200 flex items-center gap-1"
+            class="text-[12px] font-medium tracking-[0.14em] uppercase whitespace-nowrap pb-1.5 border-b-2 transition-colors duration-200 flex items-center gap-1"
             :class="[
               item.highlight ? 'text-berry-nav' : 'text-forest',
               activeMegaTab === item.id ? 'border-forest' : 'border-transparent hover:border-forest/40',
@@ -342,7 +351,7 @@ onUnmounted(() => {
         leave-from-class="opacity-100 translate-y-0"
         leave-to-class="opacity-0 -translate-y-2"
       >
-        <div v-if="mobileMenuOpen" class="lg:hidden border-t border-border-warm bg-cream px-4 py-4 space-y-3">
+        <div v-if="mobileMenuOpen" class="lg:hidden border-t border-border-warm bg-cream px-4 py-4 space-y-3 max-h-[calc(100vh-7rem)] overflow-y-auto">
           <form @submit.prevent="submitSearch">
             <input
               v-model="searchQuery"
@@ -362,12 +371,36 @@ onUnmounted(() => {
             >
               {{ navLabel(item) }}
             </RouterLink>
+            <template v-if="isLoggedIn">
+              <RouterLink
+                to="/account"
+                class="py-1.5 text-xs font-medium tracking-[0.14em] uppercase border-b border-border-warm/60 text-forest"
+                @click="mobileMenuOpen = false"
+              >
+                {{ t('nav.accountDetails') }} ({{ accountLabel }})
+              </RouterLink>
+              <RouterLink
+                to="/account?tab=orders"
+                class="py-1.5 text-xs font-medium tracking-[0.14em] uppercase border-b border-border-warm/60 text-forest"
+                @click="mobileMenuOpen = false"
+              >
+                {{ t('nav.myOrders') }}
+              </RouterLink>
+              <button
+                type="button"
+                class="py-1.5 text-left text-xs font-medium tracking-[0.14em] uppercase text-berry cursor-pointer"
+                @click="handleMobileSignOut"
+              >
+                {{ t('auth.signOut') }}
+              </button>
+            </template>
             <RouterLink
-              to="/account/login"
+              v-else
+              :to="loginLink"
               class="py-1.5 text-xs font-medium tracking-[0.14em] uppercase text-forest"
               @click="mobileMenuOpen = false"
             >
-              {{ isLoggedIn ? `${t('nav.account')} (${accountLabel})` : t('nav.accountSignIn') }}
+              {{ t('nav.accountSignIn') }}
             </RouterLink>
           </div>
         </div>

@@ -71,7 +71,7 @@ const filteredReviews = computed(() => {
             v-model="query"
             type="search"
             :placeholder="t('pdp.searchReviews')"
-            class="h-9 rounded-full bg-white border border-border-warm px-4 text-xs text-forest focus:outline-none focus:border-forest/40"
+            class="w-full sm:w-56 h-9 rounded-full bg-white border border-border-warm px-4 text-xs text-forest focus:outline-none focus:border-forest/40"
           />
         </div>
 

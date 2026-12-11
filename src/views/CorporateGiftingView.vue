@@ -54,7 +54,7 @@ function submitInquiry() {
       </section>
 
       <!-- Inquiry Form -->
-      <section id="corporate-form" class="max-w-2xl mx-auto rounded-2xl bg-sand/70 border border-border-warm p-8">
+      <section id="corporate-form" class="max-w-2xl mx-auto rounded-2xl bg-sand/70 border border-border-warm p-5 sm:p-8">
         <h2 class="font-display text-3xl text-center mb-6">Start Your Corporate Order</h2>
         <div v-if="submitted" class="text-center space-y-3 py-6">
           <p class="font-display text-2xl text-sage-text">Thank you, {{ form.name || 'Partner' }}!</p>

@@ -91,7 +91,7 @@ const localizedSubBanner = computed(() => ({
       <h2 class="font-display font-normal text-3xl sm:text-[38px] text-forest text-center mb-8 lg:mb-10">
         {{ t('home.bestSellingPlants') }}
       </h2>
-      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-[22px]">
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-[22px]">
         <ProductCard v-for="product in bestSellers" :key="product.id" :product="product" />
       </div>
       <div class="text-center mt-9">
@@ -109,7 +109,7 @@ const localizedSubBanner = computed(() => ({
       <h2 class="font-display font-normal text-3xl sm:text-[38px] text-forest text-center mb-8 lg:mb-10">
         {{ t('home.newArrivals') }}
       </h2>
-      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-[22px]">
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-[22px]">
         <ProductCard v-for="product in newArrivals" :key="product.id" :product="product" />
       </div>
       <div class="text-center mt-9">
@@ -130,7 +130,7 @@ const localizedSubBanner = computed(() => ({
       <h2 class="font-display font-normal text-3xl sm:text-[38px] text-forest text-center mb-8 lg:mb-10">
         {{ t('home.personalizedPlantGifts') }}
       </h2>
-      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-[22px]">
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-[22px]">
         <ProductCard v-for="product in personalizedGifts" :key="product.id" :product="product" />
       </div>
       <div class="text-center mt-9">
@@ -151,11 +151,11 @@ const localizedSubBanner = computed(() => ({
 
     <!-- Section 12: Plant Quiz Banner — Find Your Perfect Plant -->
     <section id="plant-quiz" class="reveal-section mx-auto max-w-[1360px] px-4 sm:px-8 lg:px-10 py-10">
-      <div class="relative rounded-2xl overflow-hidden min-h-[380px] sm:min-h-[430px] flex items-center justify-end p-6 sm:p-10 lg:p-14 bg-sand">
+      <div class="relative rounded-2xl overflow-hidden min-h-[380px] sm:min-h-[430px] flex items-center justify-center sm:justify-end p-4 sm:p-10 lg:p-14 bg-sand">
         <div class="absolute inset-0">
           <PlantArt art="living-room" alt="Find your perfect indoor plant living room" />
         </div>
-        <div class="relative z-10 w-full max-w-md rounded-2xl bg-cream/95 backdrop-blur-xs p-7 sm:p-9 shadow-md">
+        <div class="relative z-10 w-full max-w-md rounded-2xl bg-cream/95 backdrop-blur-xs p-5 sm:p-9 shadow-md">
           <span class="text-[12px] font-semibold tracking-[0.18em] uppercase text-forest/65 block mb-2">
             {{ t('home.quizEyebrow') }}
           </span>
@@ -217,18 +217,18 @@ const localizedSubBanner = computed(() => ({
 
     <!-- Section 16: 2-Column Dual Category Promo Grid -->
     <section class="reveal-section mx-auto max-w-[1360px] px-4 sm:px-8 lg:px-10 py-10 lg:py-14">
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div
           v-for="card in dualPromos"
           :key="card.id"
-          class="group rounded-2xl p-7 sm:p-9 flex items-center justify-between gap-6 overflow-hidden"
+          class="group rounded-2xl p-6 sm:p-8 xl:p-9 flex flex-col-reverse sm:flex-row items-center justify-between gap-5 sm:gap-6 overflow-hidden"
           :class="card.bgClass"
         >
-          <div class="max-w-xs">
-            <h3 class="font-display font-normal text-3xl sm:text-[36px] leading-tight mb-2">
+          <div class="min-w-0 flex-1 text-center sm:text-left sm:max-w-xs">
+            <h3 class="font-display font-normal text-3xl sm:text-[34px] xl:text-[36px] leading-tight mb-2">
               {{ card.id === 'indoor' ? t('home.indoorTitle') : t('home.patioTitle') }}
             </h3>
-            <p class="text-sm font-light opacity-90 leading-relaxed mb-6">
+            <p class="text-sm font-light opacity-90 leading-relaxed mb-5 sm:mb-6">
               {{ card.id === 'indoor' ? t('home.indoorSub') : t('home.patioSub') }}
             </p>
             <RouterLink
@@ -239,7 +239,7 @@ const localizedSubBanner = computed(() => ({
               {{ card.id === 'indoor' ? t('home.shopIndoor') : t('home.shopPatio') }}
             </RouterLink>
           </div>
-          <div class="w-32 h-32 sm:w-44 sm:h-44 rounded-full overflow-hidden shrink-0 ring-4 ring-white/15">
+          <div class="w-32 h-32 sm:w-40 sm:h-40 lg:w-36 lg:h-36 xl:w-44 xl:h-44 rounded-full overflow-hidden shrink-0 ring-4 ring-white/15">
             <div class="h-full w-full transition-transform duration-500 ease-out group-hover:scale-105">
               <PlantArt :art="card.art" :alt="card.title" />
             </div>

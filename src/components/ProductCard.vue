@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useShopStore } from '@/stores/shop'
 import { useI18n } from '@/composables/useI18n'
@@ -27,6 +27,11 @@ const props = defineProps({
 const shopStore = useShopStore()
 const popping = ref(false)
 
+const hoverArt = computed(() => {
+  const candidate = props.product.hoverArt || props.product.gallery?.[1]?.art || null
+  return candidate && candidate !== props.product.art ? candidate : null
+})
+
 function handleWishlist() {
   popping.value = true
   shopStore.toggleWishlist(props.product)
@@ -43,17 +48,24 @@ function handleQuickAdd() {
 
 <template>
   <article
-    class="group flex rounded-xl bg-sand p-3 transition-transform duration-300 ease-out hover:-translate-y-1"
-    :class="layout === 'list' ? 'flex-col sm:flex-row gap-5 items-stretch' : 'flex-col'"
+    class="group flex rounded-xl bg-sand p-2.5 sm:p-3 transition-transform duration-300 ease-out hover:-translate-y-1"
+    :class="layout === 'list' ? 'flex-col sm:flex-row gap-4 sm:gap-5 items-stretch' : 'flex-col'"
   >
     <!-- 1:1 Square Product Image Container -->
     <div
       class="relative aspect-square rounded-lg overflow-hidden bg-cream/60 shrink-0"
       :class="layout === 'list' ? 'w-full sm:w-48' : 'w-full mb-3'"
     >
-      <RouterLink :to="`/products/${product.slug}`" class="block h-full w-full">
-        <div class="h-full w-full transition-transform duration-500 ease-out group-hover:scale-105">
+      <RouterLink :to="`/products/${product.slug}`" class="relative block h-full w-full">
+        <div class="h-full w-full transition-transform duration-500 ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:transform-none">
           <PlantArt :art="product.art" :alt="product.name" />
+        </div>
+        <div
+          v-if="hoverArt"
+          aria-hidden="true"
+          class="absolute inset-0 opacity-0 scale-[1.04] transition-all duration-500 ease-out group-hover:opacity-100 group-hover:scale-100 group-focus-within:opacity-100 group-focus-within:scale-100 motion-reduce:transition-none motion-reduce:transform-none"
+        >
+          <PlantArt :art="hoverArt" :alt="`${product.name} alternate view`" />
         </div>
       </RouterLink>
 
@@ -99,7 +111,7 @@ function handleQuickAdd() {
       <!-- Subtle Quick-Add Reveal on Hover -->
       <button
         type="button"
-        class="absolute bottom-2 right-2 rounded-full bg-forest text-cream px-3 py-1 text-[12px] font-medium opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-250 cursor-pointer hover:bg-terracotta-dark"
+        class="hidden sm:inline-flex items-center absolute bottom-2 right-2 rounded-full bg-forest text-cream px-3 py-1 text-[12px] font-medium opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 focus-visible:opacity-100 focus-visible:translate-y-0 transition-all duration-250 cursor-pointer hover:bg-terracotta-dark"
         @click="handleQuickAdd"
       >
         {{ t('product.add') }}
@@ -117,7 +129,7 @@ function handleQuickAdd() {
         <p v-if="layout === 'list'" class="text-xs font-light text-forest/75 mb-2 line-clamp-2">
           {{ product.description }}
         </p>
-        <div class="flex items-baseline gap-2 text-xs">
+        <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-xs">
           <span class="font-semibold text-forest">{{ t('product.from') }} ${{ product.price.toFixed(2) }}</span>
           <span v-if="product.compareAt" class="text-forest/45 line-through">
             ${{ product.compareAt.toFixed(2) }}
@@ -151,7 +163,7 @@ function handleQuickAdd() {
 
           <span
             v-if="product.personalizable"
-            class="inline-flex items-center gap-1 rounded-full border border-forest/25 px-2.5 py-0.5 text-[11px] font-medium text-forest"
+            class="inline-flex items-center gap-1 rounded-full border border-forest/25 px-2 sm:px-2.5 py-0.5 text-[10px] sm:text-[11px] font-medium text-forest"
           >
             &#9998; {{ t('product.personalizable') }}
           </span>

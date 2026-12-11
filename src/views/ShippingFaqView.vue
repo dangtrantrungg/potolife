@@ -52,15 +52,15 @@ const openIdx = ref(0)
     <!-- FAQ Accordions -->
     <section id="shipping-faq" class="mx-auto max-w-[900px] px-4 sm:px-8 pb-16">
       <h2 class="font-display text-3xl text-center mb-8">Shipping Frequently Asked Questions</h2>
-      <div class="divide-y divide-border-warm rounded-2xl bg-sand/55 border border-border-warm p-6">
+      <div class="divide-y divide-border-warm rounded-2xl bg-sand/55 border border-border-warm p-4 sm:p-6">
         <div v-for="(faq, idx) in shippingFaqs" :key="faq.q" class="py-4 first:pt-0 last:pb-0">
           <button
             type="button"
-            class="w-full flex items-center justify-between text-left text-sm font-semibold cursor-pointer"
+            class="w-full flex items-center justify-between gap-4 text-left text-sm font-semibold cursor-pointer"
             @click="openIdx = openIdx === idx ? -1 : idx"
           >
             <span>{{ faq.q }}</span>
-            <span class="text-lg">{{ openIdx === idx ? '−' : '+' }}</span>
+            <span class="text-lg shrink-0">{{ openIdx === idx ? '−' : '+' }}</span>
           </button>
           <p v-show="openIdx === idx" class="mt-2 text-sm font-light text-forest/80 leading-relaxed">
             {{ faq.a }}

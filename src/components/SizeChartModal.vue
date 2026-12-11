@@ -28,7 +28,7 @@ const emit = defineEmits(['close'])
       aria-label="Plant Size Chart"
       @click.self="emit('close')"
     >
-      <div class="w-full max-w-lg rounded-2xl bg-cream border border-border-warm shadow-xl p-6 sm:p-8 text-forest">
+      <div class="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-cream border border-border-warm shadow-xl p-5 sm:p-8 text-forest">
         <div class="flex items-center justify-between mb-4">
           <h3 class="font-display text-2xl sm:text-3xl">Plant Size Chart</h3>
           <button
@@ -45,23 +45,23 @@ const emit = defineEmits(['close'])
           Heights are measured from the bottom of the pot to the top foliage tip.
         </p>
 
-        <div class="overflow-hidden rounded-xl border border-border-warm">
-          <table class="w-full text-left text-sm">
-            <thead class="bg-sand text-xs font-semibold uppercase tracking-wider text-forest/75">
+        <div class="overflow-x-auto rounded-xl border border-border-warm">
+          <table class="w-full text-left text-xs sm:text-sm">
+            <thead class="bg-sand text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-forest/75">
               <tr>
-                <th class="px-4 py-3">Size</th>
-                <th class="px-4 py-3">Pot Diameter</th>
-                <th class="px-4 py-3">Total Height</th>
+                <th class="px-3 sm:px-4 py-2.5 sm:py-3 whitespace-nowrap">Size</th>
+                <th class="px-3 sm:px-4 py-2.5 sm:py-3 whitespace-nowrap">Pot Diameter</th>
+                <th class="px-3 sm:px-4 py-2.5 sm:py-3 whitespace-nowrap">Total Height</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-border-warm bg-cream">
               <tr v-for="row in sizeChart" :key="row.code">
-                <td class="px-4 py-3 font-medium">
+                <td class="px-3 sm:px-4 py-2.5 sm:py-3 font-medium whitespace-nowrap">
                   <span class="inline-block w-6 text-xs font-semibold text-terracotta-dark">{{ row.code }}</span>
                   {{ row.name }}
                 </td>
-                <td class="px-4 py-3 text-forest/80">{{ row.potDiameter }}</td>
-                <td class="px-4 py-3 text-forest/80">{{ row.plantHeight }}</td>
+                <td class="px-3 sm:px-4 py-2.5 sm:py-3 text-forest/80 whitespace-nowrap">{{ row.potDiameter }}</td>
+                <td class="px-3 sm:px-4 py-2.5 sm:py-3 text-forest/80 whitespace-nowrap">{{ row.plantHeight }}</td>
               </tr>
             </tbody>
           </table>

@@ -47,12 +47,12 @@ function handleSubscribe() {
             :disabled="newsletterSubscribed"
             :placeholder="newsletterSubscribed ? t('footer.subscribedPlaceholder') : t('footer.emailPlaceholder')"
             aria-label="Email address"
-            class="flex-1 h-11 rounded-l-full bg-white border border-r-0 border-border-warm px-5 text-sm text-forest placeholder:text-forest/45 focus:outline-none focus:border-forest/40 disabled:bg-sand/60"
+            class="flex-1 min-w-0 h-11 rounded-l-full bg-white border border-r-0 border-border-warm px-4 sm:px-5 text-sm text-forest placeholder:text-forest/45 focus:outline-none focus:border-forest/40 disabled:bg-sand/60"
           />
           <button
             type="submit"
             :disabled="newsletterSubscribed"
-            class="h-11 rounded-r-full bg-terracotta hover:bg-terracotta-dark disabled:bg-olive text-cream px-6 text-xs sm:text-sm font-semibold tracking-wide transition-colors cursor-pointer whitespace-nowrap"
+            class="h-11 rounded-r-full bg-terracotta hover:bg-terracotta-dark disabled:bg-olive text-cream px-4 sm:px-6 text-xs sm:text-sm font-semibold tracking-wide transition-colors cursor-pointer whitespace-nowrap shrink-0"
           >
             {{ newsletterSubscribed ? t('footer.subscribed') : t('footer.subscribe') }}
           </button>
@@ -63,7 +63,7 @@ function handleSubscribe() {
     <!-- Section 20: 4-Column Warm-Linen Footer -->
     <section class="bg-linen text-ink pt-14 pb-10 border-t border-border-warm">
       <div class="mx-auto max-w-[1360px] px-4 sm:px-8 lg:px-10">
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-8 lg:gap-12 pb-12 border-b border-border-warm">
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-8 lg:gap-12 pb-12 border-b border-border-warm">
           <!-- Shop, Learn, Help Columns -->
           <div v-for="col in footerColumns" :key="col.heading">
             <h3 class="text-xs font-semibold tracking-[0.16em] uppercase text-forest mb-4">
@@ -82,7 +82,7 @@ function handleSubscribe() {
           </div>
 
           <!-- Brand Monogram, Contact & Socials -->
-          <div class="col-span-2 md:col-span-1 flex flex-col items-start">
+          <div class="col-span-2 sm:col-span-3 lg:col-span-1 flex flex-col items-start">
             <div class="w-12 h-12 rounded-full border border-forest/30 flex items-center justify-center font-display text-lg tracking-wider text-forest mb-3">
               PL
             </div>
@@ -118,7 +118,7 @@ function handleSubscribe() {
     </section>
 
     <!-- Floating Support Chat FAB (Olive Green 60x60) -->
-    <div class="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-3">
+    <div class="fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-40 flex flex-col items-end gap-3">
       <Transition
         enter-active-class="transition duration-200 ease-out"
         enter-from-class="opacity-0 translate-y-2 scale-95"
@@ -129,7 +129,7 @@ function handleSubscribe() {
       >
         <div
           v-if="chatOpen"
-          class="w-72 rounded-2xl bg-cream border border-border-warm shadow-xl p-4 text-forest"
+          class="w-[min(18rem,calc(100vw-2rem))] rounded-2xl bg-cream border border-border-warm shadow-xl p-4 text-forest"
         >
           <div class="flex items-center justify-between mb-2">
             <p class="font-display text-lg">{{ t('footer.chatTitle') }}</p>
@@ -158,7 +158,7 @@ function handleSubscribe() {
       <button
         type="button"
         aria-label="Open customer support chat"
-        class="w-[60px] h-[60px] rounded-full bg-olive hover:bg-forest text-white shadow-lg flex items-center justify-center transition-all duration-300 hover:scale-105 cursor-pointer animate-float-slow"
+        class="w-13 h-13 sm:w-[60px] sm:h-[60px] rounded-full bg-olive hover:bg-forest text-white shadow-lg flex items-center justify-center transition-all duration-300 hover:scale-105 cursor-pointer animate-float-slow"
         @click="chatOpen = !chatOpen"
       >
         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">

@@ -1,5 +1,5 @@
 import { ref } from 'vue'
-import { defineStore } from 'pinia'
+import { defineStore, acceptHMRUpdate } from 'pinia'
 import { messages } from '@/data/i18n'
 
 const STORAGE_KEY = 'potolife_locale'
@@ -56,3 +56,7 @@ export const useLocaleStore = defineStore('locale', () => {
     t,
   }
 })
+
+if (import.meta.hot) {
+  import.meta.hot.accept(acceptHMRUpdate(useLocaleStore, import.meta.hot))
+}

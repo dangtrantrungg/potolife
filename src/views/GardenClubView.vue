@@ -48,9 +48,9 @@ const perks = [
 
       <!-- Saved Wishlist Section -->
       <section class="pt-6 border-t border-border-warm space-y-6">
-        <div class="flex items-baseline justify-between">
-          <h2 class="font-display text-3xl">{{ t('pages.savedWishlistTitle') }} ({{ savedPlants.length }})</h2>
-          <RouterLink to="/collections/all-plants" class="text-sm underline underline-offset-4 hover:text-terracotta-dark">
+        <div class="flex flex-wrap items-baseline justify-between gap-3">
+          <h2 class="font-display text-2xl sm:text-3xl">{{ t('pages.savedWishlistTitle') }} ({{ savedPlants.length }})</h2>
+          <RouterLink to="/collections/all-plants" class="text-sm underline underline-offset-4 hover:text-terracotta-dark whitespace-nowrap">
             Discover more plants
           </RouterLink>
         </div>
@@ -66,7 +66,7 @@ const perks = [
           </RouterLink>
         </div>
 
-        <div v-else class="grid grid-cols-2 md:grid-cols-4 gap-5">
+        <div v-else class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-5">
           <ProductCard v-for="plant in savedPlants" :key="plant.id" :product="plant" />
         </div>
       </section>

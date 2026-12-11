@@ -11,7 +11,7 @@ import CartDrawer from '@/components/CartDrawer.vue'
 const route = useRoute()
 const router = useRouter()
 const shopStore = useShopStore()
-const { toastMessage } = storeToRefs(shopStore)
+const { toastMessage, cartDrawerOpen } = storeToRefs(shopStore)
 
 const hideChrome = ref(Boolean(route.meta.hideLayout))
 
@@ -31,7 +31,7 @@ function handleBeforeEnter() {
 </script>
 
 <template>
-  <div class="min-h-screen flex flex-col bg-cream text-forest font-sans">
+  <div class="min-h-screen flex flex-col bg-cream text-forest font-sans overflow-x-clip">
     <SiteHeader v-if="!hideChrome" />
 
     <div class="flex-1">
@@ -62,7 +62,8 @@ function handleBeforeEnter() {
       <div
         v-if="toastMessage"
         role="status"
-        class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 rounded-full bg-forest text-cream px-6 py-2.5 text-xs sm:text-sm font-medium shadow-lg"
+        class="fixed left-1/2 -translate-x-1/2 z-50 pointer-events-none max-w-[calc(100vw-2rem)] text-center rounded-full bg-forest text-cream px-5 sm:px-6 py-2.5 text-xs sm:text-sm font-medium shadow-lg transition-all duration-200"
+        :class="cartDrawerOpen ? 'bottom-40 sm:bottom-6' : 'bottom-6'"
       >
         {{ toastMessage }}
       </div>

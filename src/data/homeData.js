@@ -140,21 +140,21 @@ export const trustItems = [
 ]
 
 export const collectionCategories = [
-  { id: 'best-sellers', label: 'Best Sellers', art: 'monstera' },
-  { id: 'gifting', label: 'Gifting Favorites', art: 'orchid' },
-  { id: 'personalized', label: 'Personalized Gifts', art: 'gift-box' },
-  { id: 'pet-friendly', label: 'Pet Friendly', art: 'calathea' },
-  { id: 'easy-care', label: 'Easy Care', art: 'snake' },
-  { id: 'holiday', label: 'Holiday', art: 'poinsettia' },
+  { id: 'best-sellers', label: 'Best Sellers', art: 'monstera', hoverArt: 'hero-living' },
+  { id: 'gifting', label: 'Gifting Favorites', art: 'orchid', hoverArt: 'orchid-white' },
+  { id: 'personalized', label: 'Personalized Gifts', art: 'pearl-pot', hoverArt: 'pearl-vase' },
+  { id: 'pet-friendly', label: 'Pet Friendly', art: 'calathea', hoverArt: 'living-room' },
+  { id: 'easy-care', label: 'Easy Care', art: 'snake', hoverArt: 'bamboo-pot' },
+  { id: 'holiday', label: 'Holiday', art: 'poinsettia', hoverArt: 'hero-holiday' },
 ]
 
 export const plantTypeCategories = [
-  { id: 'orchids', label: 'Orchids', art: 'orchid' },
-  { id: 'snake-plants', label: 'Snake Plants', art: 'snake' },
-  { id: 'bromeliads', label: 'Bromeliads', art: 'bromeliad' },
-  { id: 'air-plants', label: 'Air Plants', art: 'airplant' },
-  { id: 'ficus', label: 'Ficus', art: 'ficus' },
-  { id: 'succulents', label: 'Succulents', art: 'succulent' },
+  { id: 'orchids', label: 'Orchids', art: 'orchid-white', hoverArt: 'orchid-spotted' },
+  { id: 'snake-plants', label: 'Snake Plants', art: 'snake', hoverArt: 'bamboo-pot' },
+  { id: 'bromeliads', label: 'Bromeliads', art: 'bromeliad', hoverArt: 'living-room' },
+  { id: 'air-plants', label: 'Air Plants', art: 'bamboo-pot', hoverArt: 'unboxing' },
+  { id: 'ficus', label: 'Ficus', art: 'ficus', hoverArt: 'hero-living' },
+  { id: 'succulents', label: 'Succulents', art: 'succulent', hoverArt: 'pearl-pot' },
 ]
 
 export const bestSellers = catalogProducts.filter((p) => p.homeGroup === 'bestSellers')

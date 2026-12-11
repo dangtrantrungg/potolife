@@ -53,7 +53,7 @@ const activeSpot = computed(
           </span>
         </button>
 
-        <div class="absolute bottom-3 left-3 rounded-full bg-cream/90 backdrop-blur-xs px-3.5 py-1.5 text-xs font-medium text-forest">
+        <div class="absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)] truncate rounded-full bg-cream/90 backdrop-blur-xs px-3.5 py-1.5 text-xs font-medium text-forest">
           {{ activeSpot.label }}
         </div>
       </div>
